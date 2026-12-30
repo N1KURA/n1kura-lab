@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>N1KURA LAB · GRAVITY LAB</title>
+<meta name="description" content="N1KURA LAB — интерактивная лаборатория гравитации: N тел, интеграторы Euler/Verlet/RK4, воспроизводимые эксперименты.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand">N1KURA&nbsp;<span>LAB</span><em>GRAVITY LAB · v1.0.0-mvp</em></div>
+  <div class="hstat"><span id="statRun">● РАБОТАЕТ</span><span id="statFps">— FPS</span></div>
+  <button id="panelToggle" class="icon-btn" aria-label="Панель параметров">☰</button>
+</header>
+
+<main id="stage">
+  <canvas id="view"></canvas>
+  <div id="hint">Перетаскивание — панорама · колесо/пинч — зум · Space — пауза · R — сброс · включите «Создать», чтобы запускать тела</div>
+</main>
+
+<aside id="panel">
+  <section class="pgroup">
+    <h3>Пресеты</h3>
+    <div class="btnrow">
+      <button data-preset="circular">Круговая орбита</button>
+      <button data-preset="binary">Двойная звезда</button>
+      <button data-preset="figure8">Фигурная восьмёрка</button>
+      <button data-preset="chaos">Хаос (6 тел)</button>
+    </div>
+    <label class="seedrow">Seed <input id="seedInput" value="nikura-001" spellcheck="false"><button id="seedApply">OK</button></label>
+  </section>
+
+  <section class="pgroup">
+    <h3>Симуляция</h3>
+    <div class="btnrow">
+      <button id="btnPause">⏸ Пауза</button>
+      <button id="btnStep">Шаг</button>
+      <button id="btnReset">Сброс</button>
+    </div>
+    <label>Интегратор
+      <select id="integSel">
+        <option value="verlet">Verlet (2-й порядок, симплектический)</option>
+        <option value="euler">Euler (1-й порядок)</option>
+        <option value="rk4">RK4 (4-й порядок)</option>
+      </select>
+    </label>
+    <label>Δt шага <input type="range" id="dtRange" min="1" max="50" value="10"><output id="dtOut">0.010</output></label>
+    <label>Гравитация G <input type="range" id="gRange" min="25" max="400" value="100"><output id="gOut">1.00</output></label>
+    <label>Смягчение ε <input type="range" id="epsRange" min="0" max="100" value="20"><output id="epsOut">2.0</output></label>
+    <label>Скорость времени <input type="range" id="tsRange" min="25" max="800" value="100"><output id="tsOut">1.00×</output></label>
+  </section>
+
+  <section class="pgroup">
+    <h3>Создание тел</h3>
+    <label class="switch"><input type="checkbox" id="createMode"><span>Режим «Создать» (растянуть как рогатку)</span></label>
+    <label>Масса нового тела <input type="range" id="massRange" min="0" max="400" value="170"><output id="massOut">50</output></label>
+  </section>
+
+  <section class="pgroup">
+    <h3>Отображение</h3>
+    <label class="switch"><input type="checkbox" id="cbTrails" checked><span>Трейлы</span></label>
+    <label class="switch"><input type="checkbox" id="cbVectors"><span>Векторы скорости</span></label>
+    <label class="switch"><input type="checkbox" id="cbBary" checked><span>Барицентр</span></label>
+  </section>
+
+  <section class="pgroup">
+    <h3>Монитор</h3>
+    <div class="stat-grid">
+      <div><b id="statBodies">—</b><i>тел</i></div>
+      <div><b id="statTime">—</b><i>время</i></div>
+      <div><b id="statE">—</b><i>E полная</i></div>
+      <div><b id="statDE">—</b><i>|ΔE/E₀|</i></div>
+      <div><b id="statP">—</b><i>|p| импульс</i></div>
+      <div><b id="statSps">—</b><i>шагов/с</i></div>
+    </div>
+    <div id="chartWrap"><canvas id="chart" height="150"></canvas></div>
+  </section>
+
+  <section class="pgroup">
+    <h3>Воспроизводимость · Observatory v0.1</h3>
+    <div class="btnrow"><button id="btnSelftest">Прогнать самотест</button></div>
+    <ul id="selftestOut" class="testlist"></ul>
+    <div class="btnrow">
+      <button id="btnSave">Сохранить состояние</button>
+      <button id="btnLoad">Восстановить</button>
+    </div>
+    <div class="btnrow">
+      <button id="btnJson">Экспорт JSON</button>
+      <button id="btnCsv">Экспорт CSV</button>
+    </div>
+    <div id="eventLog" class="evlog"></div>
+  </section>
+
+  <section class="pgroup notes">
+    <h3>Модель</h3>
+    <p class="formula">a<sub>i</sub> = Σ<sub>j</sub> G·m<sub>j</sub>·Δr / (|Δr|² + ε²)<sup>3/2</sup></p>
+    <p class="formula">E = Σ ½mv² − Σ G·m<sub>i</sub>m<sub>j</sub> / √(|Δr|² + ε²)</p>
+    <p class="dim">Допущения: 2D, ньютоновская гравитация, смягчение Плюммера (ε против сингулярностей), слияние — абсолютно неупругое с сохранением импульса и массы, радиус по объёму. |ΔE/E₀| считается от последнего сброса, слияния или изменения G/ε. Тела не имеют собственного размера в физике — только радиус коллизии.</p>
+  </section>
+</aside>
+
+<div id="toast"></div>
+
+<script src="../../core/rng.js"></script>
+<script src="../../core/metrics.js"></script>
+<script src="js/sim/nbody.js"></script>
+<script src="js/sim/integrators.js"></script>
+<script src="js/sim/presets.js"></script>
+<script src="js/sim/selftest.js"></script>
+<script src="js/render/renderer.js"></script>
+<script src="../../vendor/chart.umd.min.js"></script>
+<script src="js/ui/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

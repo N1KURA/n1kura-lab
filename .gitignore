@@ -1,0 +1,10 @@
+upload/
+download/
+*.zip
+node_modules/
+# генерируемые артефакты (пересобираются скриптами)
+n1kura/vendor/chart.umd.min.js
+n1kura/labs/gravity/N1KURA_GRAVITY_LAB.html
+n1kura/labs/genesis/N1KURA_GENESIS.html
+n1kura/labs/swarm/N1KURA_SWARM.html
+.DS_Store

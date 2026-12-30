@@ -1,0 +1,24 @@
+# N1KURA LAB
+
+Интерактивные научные лаборатории в браузере (HTML5 / Canvas / Chart.js, без сервера).
+**Professor NIKURA** × GLM 5.3 Flash (Z.ai).
+
+Полная документация, модели и результаты тестов: [n1kura/README.md](n1kura/README.md).
+Аналитический отчёт и план семи лабораторий: [N1KURA_LAB_analysis.md](N1KURA_LAB_analysis.md).
+
+| Лаборатория | Статус | Автономная сборка |
+|---|---|---|
+| GRAVITY LAB — N тел, интеграторы Euler/Verlet/RK4 | ✅ v1.0.0-mvp | `n1kura/labs/gravity/` (сборка скриптом) |
+| GENESIS ENGINE — Game of Life + реакция–диффузия Грея–Скотта | ✅ v1.0.0-mvp | `n1kura/labs/genesis/` (сборка скриптом) |
+| SWARM INTELLIGENCE — феромонная колония, «двойной мост» | 🚧 v1.0.0-mvp | `n1kura/labs/swarm/` (сборка скриптом) |
+| Observatory — воспроизводимые эксперименты (ядро) | ✅ v0.2 | встроено в лаборатории |
+
+Автономные сборки генерируются и в git не хранятся:
+```bash
+node scripts/fetch-vendor.mjs      # один раз: Chart.js → n1kura/vendor/
+node scripts/build-gravity.mjs
+node scripts/build-genesis.mjs
+node scripts/build-swarm.mjs
+```
+
+Проверка: `node n1kura/labs/<lab>/tests/<lab>.test.mjs` (GRAVITY 7, GENESIS 10, SWARM 10 проверок; код выхода 1 при провале).
