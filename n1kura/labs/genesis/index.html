@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>N1KURA LAB · GENESIS ENGINE</title>
+<meta name="description" content="N1KURA LAB — генератор миров из простых правил: Game of Life и реакция–диффузия Грея–Скотта с редактором параметров.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand">N1KURA&nbsp;<span>LAB</span><em>GENESIS ENGINE · v1.0.0-mvp</em></div>
+  <div class="hstat"><span id="statRun">● РАБОТАЕТ</span><span id="statFps">— FPS</span></div>
+  <button id="panelToggle" class="icon-btn" aria-label="Панель параметров">☰</button>
+</header>
+
+<main id="stage">
+  <div id="canvasWrap"><canvas id="view" width="256" height="256"></canvas></div>
+  <div id="hint">Кисть рисует прямо по полю · Space — пауза · R — сброс · C — очистить</div>
+</main>
+
+<aside id="panel">
+  <section class="pgroup">
+    <h3>Движок</h3>
+    <div class="btnrow">
+      <button id="modeLife" class="active">Game of Life</button>
+      <button id="modeGs">Gray-Scott</button>
+    </div>
+    <label>Разрешение поля
+      <select id="resSel">
+        <option value="128">128×128</option>
+        <option value="192">192×192</option>
+        <option value="256" selected>256×256</option>
+        <option value="384">384×384</option>
+      </select>
+    </label>
+  </section>
+
+  <section class="pgroup">
+    <h3>Пресеты</h3>
+    <div class="btnrow" id="presetsLife">
+      <button data-preset="soup">Случайный суп</button>
+      <button data-preset="glider">Глайдер</button>
+      <button data-preset="pulsar">Пульсар</button>
+      <button data-preset="rpentomino">R-пентомино</button>
+      <button data-preset="lwss">Корабль</button>
+    </div>
+    <div class="btnrow" id="presetsGs" style="display:none">
+      <button data-preset="spots">Пятна</button>
+      <button data-preset="worms">Черви</button>
+      <button data-preset="maze">Лабиринт</button>
+      <button data-preset="coral">Коралл</button>
+      <button data-preset="mitosis">Митоз</button>
+    </div>
+    <label class="seedrow">Seed <input id="seedInput" value="nikura-001" spellcheck="false"><button id="seedApply">OK</button></label>
+  </section>
+
+  <section class="pgroup">
+    <h3>Симуляция</h3>
+    <div class="btnrow">
+      <button id="btnPause">⏸ Пауза</button>
+      <button id="btnStep">Шаг</button>
+      <button id="btnReset">Сброс</button>
+      <button id="btnClear">Очистить</button>
+    </div>
+    <label>Шагов за кадр <input type="range" id="speedRange" min="1" max="16" value="4"><output id="speedOut">4</output></label>
+    <div id="gsParams" style="display:none">
+      <label>f (подпитка) <input type="range" id="fRange" min="5" max="110" value="55"><output id="fOut">0.0545</output></label>
+      <label>k (удаление) <input type="range" id="kRange" min="30" max="75" value="62"><output id="kOut">0.0620</output></label>
+      <label>Du (диффузия u) <input type="range" id="duRange" min="50" max="300" value="210"><output id="duOut">0.2097</output></label>
+      <label>Dv (диффузия v) <input type="range" id="dvRange" min="20" max="200" value="105"><output id="dvOut">0.1050</output></label>
+    </div>
+  </section>
+
+  <section class="pgroup">
+    <h3>Кисть</h3>
+    <label>Размер <input type="range" id="brushSize" min="1" max="12" value="3"><output id="brushSizeOut">3</output></label>
+    <label>Режим
+      <select id="brushMode">
+        <option value="draw">Рисовать (живое / v=1)</option>
+        <option value="wipe">Стирать (мёртвое / v=0)</option>
+      </select>
+    </label>
+  </section>
+
+  <section class="pgroup">
+    <h3>Монитор</h3>
+    <div class="stat-grid">
+      <div><b id="statGen">—</b><i>поколение</i></div>
+      <div><b id="statDensity">—</b><i>плотность</i></div>
+      <div><b id="statActivity">—</b><i>активность</i></div>
+      <div><b id="statSps">—</b><i>шагов/с</i></div>
+    </div>
+    <div id="chartWrap"><canvas id="chart" height="140"></canvas></div>
+  </section>
+
+  <section class="pgroup">
+    <h3>Прогоны · Observatory v0.2</h3>
+    <div class="btnrow">
+      <button id="btnRunSave">Сохранить текущий прогон</button>
+    </div>
+    <p class="dim" id="runsEmpty">Пока нет сохранённых прогонов. Запустите эксперимент, измените параметры и сохраните несколько прогонов для сравнения.</p>
+    <ul id="runsList" class="runslist"></ul>
+    <label>Метрика
+      <select id="metricSel">
+        <option value="density">Плотность</option>
+        <option value="activity">Активность</option>
+      </select>
+    </label>
+    <div class="btnrow"><button id="btnCompare">Сравнить выбранные</button></div>
+    <div id="compareWrap" style="display:none">
+      <div id="compareChartWrap"><canvas id="compareChart"></canvas></div>
+      <p class="dim" id="compareNote"></p>
+      <table id="compareTable" class="cmptable"></table>
+      <p class="dim">*Среднее последних 10% выборок прогона. σ и разброс — по устойчивым значениям прогонов.</p>
+    </div>
+  </section>
+
+  <section class="pgroup">
+    <h3>Проверка и данные</h3>
+    <div class="btnrow"><button id="btnSelftest">Прогнать самотест</button></div>
+    <ul id="selftestOut" class="testlist"></ul>
+    <div class="btnrow">
+      <button id="btnSave">Сохранить состояние</button>
+      <button id="btnLoad">Восстановить</button>
+    </div>
+    <div class="btnrow">
+      <button id="btnJson">Экспорт JSON</button>
+      <button id="btnCsv">Экспорт CSV</button>
+    </div>
+  </section>
+
+  <section class="pgroup notes">
+    <h3>Модель</h3>
+    <p class="formula">Жизнь: n = Σ соседей (Мур-8, тор); new = жива ? S[n] : B[n]; правило B3/S23</p>
+    <p class="formula">∂u/∂t = D<sub>u</sub>∇²u − uv² + f(1−u)<br>∂v/∂t = D<sub>v</sub>∇²v + uv² − (f+k)v</p>
+    <p class="dim">Допущения: торические границы; 9-точечный лапласиан (веса 0.05/0.2/−1); явная схема, dt = 1; классические D<sub>u</sub>=0.2097, D<sub>v</sub>=0.105; значения u,v ограничены [0, 1.5] численным предохранителем. Контрольная точка GS — приближённая (квантование 8 бит); точное воспроизведение — через seed. Плотность GS — доля клеток v &gt; 0.3; активность — доля клеток, изменившихся за шаг.</p>
+  </section>
+</aside>
+
+<div id="toast"></div>
+
+<script src="../../core/rng.js"></script>
+<script src="../../core/metrics.js"></script>
+<script src="../../core/grid.js"></script>
+<script src="../../core/runstore.js"></script>
+<script src="js/sim/life.js"></script>
+<script src="js/sim/grayscott.js"></script>
+<script src="js/sim/patterns.js"></script>
+<script src="js/sim/selftest.js"></script>
+<script src="js/render/renderer.js"></script>
+<script src="../../vendor/chart.umd.min.js"></script>
+<script src="js/ui/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
