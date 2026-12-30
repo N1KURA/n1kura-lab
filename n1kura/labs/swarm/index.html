@@ -16,6 +16,13 @@
 
 <main id="stage">
   <div id="canvasWrap"><canvas id="view" width="256" height="256"></canvas></div>
+  <div id="zoomBar">
+    <button id="zoomOutBtn" title="Уменьшить">−</button>
+    <input type="range" id="zoomRange" min="50" max="400" value="100" title="Масштаб поля">
+    <button id="zoomInBtn" title="Увеличить">+</button>
+    <span class="zlabel" id="zoomLabel">×1</span>
+    <button id="zoomFullBtn" title="Во весь экран">⛶</button>
+  </div>
   <div id="hint">Циан — ищущие, жёлтые — несут еду · Space — пауза · R — сброс · розовое поле — феромон «дом», голубое — «еда»</div>
 </main>
 

@@ -71,6 +71,7 @@
     state.recorder = new core.MetricsRecorder(['density', 'activity']);
     state.startedAt = new Date().toISOString();
     renderer.setSize(cfg.res, cfg.res);
+    applyViewSize();
     uiApi.setSeedInput(cfg.seed);
   }
 
@@ -321,6 +322,43 @@
     }, now);
     requestAnimationFrame(frame);
   }
+
+  // ---------- масштаб просмотра: авто-подгон, зум, полный экран ----------
+  const wrap = document.getElementById('canvasWrap');
+  const zoomRange = document.getElementById('zoomRange');
+  const zoomLabel = document.getElementById('zoomLabel');
+  let viewZoom = 1;
+
+  /** Канвас растягивается на всю сцену (×зум), пиксели остаются чёткими. */
+  function applyViewSize() {
+    if (!wrap) return;
+    const fit = Math.max(96, Math.floor(Math.min(wrap.clientWidth, wrap.clientHeight) - 16));
+    const size = Math.round(fit * viewZoom);
+    canvas.style.width = size + 'px';
+    canvas.style.height = size + 'px';
+    if (zoomLabel) zoomLabel.textContent = '×' + (Math.round(viewZoom * 100) / 100);
+  }
+
+  function setZoom(z) {
+    viewZoom = Math.max(0.5, Math.min(4, z));
+    if (zoomRange) zoomRange.value = String(Math.round(viewZoom * 100));
+    applyViewSize();
+  }
+
+  if (zoomRange) zoomRange.addEventListener('input', () => setZoom(Number(zoomRange.value) / 100));
+  const zoomOutBtn = document.getElementById('zoomOutBtn');
+  const zoomInBtn = document.getElementById('zoomInBtn');
+  const zoomFullBtn = document.getElementById('zoomFullBtn');
+  if (zoomOutBtn) zoomOutBtn.addEventListener('click', () => setZoom(viewZoom - 0.25));
+  if (zoomInBtn) zoomInBtn.addEventListener('click', () => setZoom(viewZoom + 0.25));
+  if (zoomFullBtn) zoomFullBtn.addEventListener('click', () => {
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (wrap.requestFullscreen) wrap.requestFullscreen().catch(() => {});
+    } catch (_) {}
+  });
+  document.addEventListener('fullscreenchange', () => setTimeout(applyViewSize, 80));
+  window.addEventListener('resize', applyViewSize);
 
   // ---------- запуск ----------
   const uiApi = ui.init({

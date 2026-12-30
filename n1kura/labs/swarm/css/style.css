@@ -61,16 +61,28 @@ html, body {
   justify-content: center;
   background: radial-gradient(ellipse at 50% 40%, #050a16 0%, #02050b 75%);
 }
-#canvasWrap { height: 100%; width: 100%; display: flex; align-items: center; justify-content: center; padding: 18px; }
+#canvasWrap { height: 100%; width: 100%; display: flex; padding: 14px; overflow: auto; }
 #view {
-  max-width: 100%;
-  max-height: 100%;
+  margin: auto; /* центр при вписывании; при зуме — прокрутка */
   image-rendering: pixelated;
   border: 1px solid rgba(62, 230, 255, 0.25);
   box-shadow: 0 0 40px rgba(62, 230, 255, 0.12), inset 0 0 30px rgba(0, 0, 0, 0.6);
   cursor: crosshair;
   touch-action: none;
 }
+#zoomBar {
+  position: absolute;
+  top: 12px; left: 12px;
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(9, 15, 27, 0.92);
+  border: 1px solid rgba(62, 230, 255, 0.25);
+  border-radius: 8px;
+  padding: 5px 10px;
+  z-index: 10;
+}
+#zoomBar button { padding: 2px 9px; font-size: 14px; line-height: 1; }
+#zoomBar input[type="range"] { width: 130px; accent-color: var(--accent); }
+#zoomBar .zlabel { color: var(--accent); font-size: 11px; min-width: 44px; text-align: center; }
 #hint {
   position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
   max-width: 86%; text-align: center; font-size: 11px; color: var(--dim);
