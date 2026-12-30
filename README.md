@@ -11,6 +11,7 @@
 | GRAVITY LAB — N тел, интеграторы Euler/Verlet/RK4 | ✅ v1.0.0-mvp | `n1kura/labs/gravity/` (сборка скриптом) |
 | GENESIS ENGINE — Game of Life + реакция–диффузия Грея–Скотта | ✅ v1.0.0-mvp | `n1kura/labs/genesis/` (сборка скриптом) |
 | SWARM INTELLIGENCE — феромонная колония, «двойной мост» | ✅ v1.0.0-mvp | `n1kura/labs/swarm/` (сборка скриптом) |
+| ARTIFICIAL LIFE 2.0 — геномы, отбор, климатические вымирания | ✅ v1.0.0-mvp | `n1kura/labs/alife/` (сборка скриптом) |
 | Observatory — воспроизводимые эксперименты (ядро) | ✅ v0.2 | встроено в лаборатории |
 
 Автономные сборки генерируются и в git не хранятся:
@@ -19,6 +20,7 @@ node scripts/fetch-vendor.mjs      # один раз: Chart.js → n1kura/vendor
 node scripts/build-gravity.mjs
 node scripts/build-genesis.mjs
 node scripts/build-swarm.mjs
+node scripts/build-alife.mjs
 ```
 
-Проверка: `node n1kura/labs/<lab>/tests/<lab>.test.mjs` (GRAVITY 7, GENESIS 10, SWARM 10 проверок; код выхода 1 при провале).
+Проверка: `node n1kura/labs/<lab>/tests/<lab>.test.mjs` (GRAVITY 7, GENESIS 10, SWARM 10, ALIFE 10 проверок; код выхода 1 при провале).

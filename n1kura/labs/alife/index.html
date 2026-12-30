@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>N1KURA LAB · ARTIFICIAL LIFE 2.0</title>
+<meta name="description" content="N1KURA LAB — лаборатория искусственной жизни: геномы, энергетика, хищничество, естественный отбор, климатические вымирания.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand">N1KURA&nbsp;<span>LAB</span><em>ARTIFICIAL LIFE 2.0 · v1.0.0-mvp</em></div>
+  <div class="hstat"><span id="statRun">● РАБОТАЕТ</span><span id="statFps">— FPS</span></div>
+  <button id="panelToggle" class="icon-btn" aria-label="Панель параметров">☰</button>
+</header>
+
+<main id="stage">
+  <div id="canvasWrap"><canvas id="view" width="256" height="256"></canvas></div>
+  <div id="zoomBar">
+    <button id="zoomOutBtn" title="Уменьшить">−</button>
+    <input type="range" id="zoomRange" min="50" max="400" value="100" title="Масштаб мира">
+    <button id="zoomInBtn" title="Увеличить">+</button>
+    <span class="zlabel" id="zoomLabel">×1</span>
+    <button id="zoomFullBtn" title="Во весь экран">⛶</button>
+  </div>
+  <div id="hint">Циан — травоядные, розовые — хищники (размер точки = ген размера) · Space — пауза · R — сброс</div>
+</main>
+
+<aside id="panel">
+  <section class="pgroup">
+    <h3>Эксперимент</h3>
+    <label class="seedrow">Seed <input id="seedInput" value="nikura-001" spellcheck="false"><button id="seedApply">OK</button></label>
+    <div class="btnrow">
+      <button id="btnPause">⏸ Пауза</button>
+      <button id="btnStep">Шаг</button>
+      <button id="btnReset">Сброс</button>
+    </div>
+    <label>Шагов за кадр <input type="range" id="speedRange" min="1" max="8" value="2"><output id="speedOut">2</output></label>
+  </section>
+
+  <section class="pgroup">
+    <h3>Климат и сценарии</h3>
+    <label>Климат (ручной) <input type="range" id="climateRange" min="0" max="100" value="55"><output id="climateOut">0.55</output></label>
+    <div class="btnrow">
+      <button id="scStable">Стабильно</button>
+      <button id="scCycles">Циклы климата</button>
+      <button id="scIce">Оледенение</button>
+      <button id="scAsteroid">☄ Астероид</button>
+    </div>
+  </section>
+
+  <section class="pgroup">
+    <h3>Рычаги отбора</h3>
+    <label>Мутация σ <input type="range" id="sigmaRange" min="5" max="200" value="80"><output id="sigmaOut">0.080</output></label>
+    <label>Стоимость движения <input type="range" id="moveCostRange" min="2" max="100" value="10"><output id="moveCostOut">1.0</output></label>
+    <p class="dim">Поднимите стоимость движения — средний ген скорости должен снизиться (проверяется самотестом).</p>
+  </section>
+
+  <section class="pgroup">
+    <h3>Монитор</h3>
+    <div class="stat-grid">
+      <div><b id="statPop">—</b><i>популяция</i></div>
+      <div><b id="statSpecies">—</b><i>видов</i></div>
+      <div><b id="statBirths">—</b><i>рождений/300</i></div>
+      <div><b id="statDeaths">—</b><i>смертей/300</i></div>
+      <div><b id="statDiversity">—</b><i>разнообразие</i></div>
+      <div><b id="statLifespan">—</b><i>ср. жизнь</i></div>
+      <div><b id="statBiomass">—</b><i>биомасса</i></div>
+      <div><b id="statClimate">—</b><i>климат</i></div>
+    </div>
+    <div class="stat-grid">
+      <div><b id="geneSpeed">—</b><i>ген скорости</i></div>
+      <div><b id="geneSize">—</b><i>ген размера</i></div>
+      <div><b id="geneSense">—</b><i>ген зрения</i></div>
+      <div><b id="geneAggr">—</b><i>ген агрессии</i></div>
+    </div>
+    <div class="stat-grid"><div><b id="statAudit">—</b><i>невязка аудита E</i></div></div>
+    <div id="chartWrap"><canvas id="chart" height="140"></canvas></div>
+  </section>
+
+  <section class="pgroup">
+    <h3>Прогоны · Observatory v0.2</h3>
+    <div class="btnrow"><button id="btnRunSave">Сохранить текущий прогон</button></div>
+    <p class="dim" id="runsEmpty">Сохраните прогоны с разными σ или стоимостью движения и сравните кривые популяции.</p>
+    <ul id="runsList" class="runslist"></ul>
+    <label>Метрика
+      <select id="metricSel">
+        <option value="population">Популяция</option>
+        <option value="species">Виды</option>
+        <option value="meanAggression">Средняя агрессия</option>
+      </select>
+    </label>
+    <div class="btnrow"><button id="btnCompare">Сравнить выбранные</button></div>
+    <div id="compareWrap" style="display:none">
+      <div id="compareChartWrap"><canvas id="compareChart"></canvas></div>
+      <p class="dim" id="compareNote"></p>
+      <table id="compareTable" class="cmptable"></table>
+      <p class="dim">*Среднее последних 10% выборок прогона. NaN-точки после полного вымирания пропускаются.</p>
+    </div>
+  </section>
+
+  <section class="pgroup">
+    <h3>Проверка и данные</h3>
+    <div class="btnrow"><button id="btnSelftest">Прогнать самотест</button></div>
+    <ul id="selftestOut" class="testlist"></ul>
+    <div class="btnrow">
+      <button id="btnSave">Сохранить состояние</button>
+      <button id="btnLoad">Восстановить</button>
+    </div>
+    <div class="btnrow">
+      <button id="btnJson">Экспорт JSON</button>
+      <button id="btnCsv">Экспорт CSV</button>
+    </div>
+  </section>
+
+  <section class="pgroup notes">
+    <h3>Модель</h3>
+    <p class="formula">Затраты: C = 0.03·(0.5+size)·metab + moveCost·0.05·v²·(0.5+size)</p>
+    <p class="formula">Растения: P := P + r·P·(1−P/K); r, K зависят от климата и плодородия</p>
+    <p class="formula">Мутация: g' = clamp(g + N(0, σ)); вид: dist(g, g_rep) &lt; 0.18</p>
+    <p class="dim">Допущения: поведение — правила (без обучения); хищник получает 60% энергии жертвы, остаток — в почву; трупы удобряют почву (замкнутый аудит энергии: Σ E живых = Σ стартовых + съеденные растения − затраты − в почву; невязка видна в мониторе и проверяется самотестом); организмы платят только ту энергию, что имеют; старт: 7/8 травоядных, 1/8 хищников; предохранитель численности 1200. Паразитизм и симбиоз — v1.1. Контрольная точка: организмы точно, растения приближённо (квантование 8 бит), ГСЧ не сохраняется.</p>
+  </section>
+</aside>
+
+<div id="toast"></div>
+
+<script src="../../core/rng.js"></script>
+<script src="../../core/metrics.js"></script>
+<script src="../../core/grid.js"></script>
+<script src="../../core/runstore.js"></script>
+<script src="../../core/spatial.js"></script>
+<script src="js/sim/genome.js"></script>
+<script src="js/sim/world.js"></script>
+<script src="js/sim/population.js"></script>
+<script src="js/sim/selftest.js"></script>
+<script src="js/render/renderer.js"></script>
+<script src="../../vendor/chart.umd.min.js"></script>
+<script src="js/ui/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
