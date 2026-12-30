@@ -10,7 +10,7 @@
 |---|---|---|
 | GRAVITY LAB — N тел, интеграторы Euler/Verlet/RK4 | ✅ v1.0.0-mvp | `n1kura/labs/gravity/` (сборка скриптом) |
 | GENESIS ENGINE — Game of Life + реакция–диффузия Грея–Скотта | ✅ v1.0.0-mvp | `n1kura/labs/genesis/` (сборка скриптом) |
-| SWARM INTELLIGENCE — феромонная колония, «двойной мост» | 🚧 v1.0.0-mvp | `n1kura/labs/swarm/` (сборка скриптом) |
+| SWARM INTELLIGENCE — феромонная колония, «двойной мост» | ✅ v1.0.0-mvp | `n1kura/labs/swarm/` (сборка скриптом) |
 | Observatory — воспроизводимые эксперименты (ядро) | ✅ v0.2 | встроено в лаборатории |
 
 Автономные сборки генерируются и в git не хранятся:

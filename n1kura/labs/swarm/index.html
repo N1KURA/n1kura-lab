@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>N1KURA LAB · SWARM INTELLIGENCE</title>
+<meta name="description" content="N1KURA LAB — лаборатория коллективного поведения: феромонная муравьиная колония, эксперимент «двойной мост», Observatory v0.2.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand">N1KURA&nbsp;<span>LAB</span><em>SWARM INTELLIGENCE · v1.0.0-mvp</em></div>
+  <div class="hstat"><span id="statRun">● РАБОТАЕТ</span><span id="statFps">— FPS</span></div>
+  <button id="panelToggle" class="icon-btn" aria-label="Панель параметров">☰</button>
+</header>
+
+<main id="stage">
+  <div id="canvasWrap"><canvas id="view" width="256" height="256"></canvas></div>
+  <div id="hint">Циан — ищущие, жёлтые — несут еду · Space — пауза · R — сброс · розовое поле — феромон «дом», голубое — «еда»</div>
+</main>
+
+<aside id="panel">
+  <section class="pgroup">
+    <h3>Арена-эксперимент</h3>
+    <div class="btnrow">
+      <button id="arenaForage" class="active">Фуражировка</button>
+      <button id="arenaBridge">Двойной мост</button>
+    </div>
+    <label class="seedrow">Seed <input id="seedInput" value="nikura-001" spellcheck="false"><button id="seedApply">OK</button></label>
+  </section>
+
+  <section class="pgroup">
+    <h3>Симуляция</h3>
+    <div class="btnrow">
+      <button id="btnPause">⏸ Пауза</button>
+      <button id="btnStep">Шаг</button>
+      <button id="btnReset">Сброс</button>
+    </div>
+    <label>Шагов за кадр <input type="range" id="speedRange" min="1" max="8" value="2"><output id="speedOut">2</output></label>
+  </section>
+
+  <section class="pgroup">
+    <h3>Колония</h3>
+    <label>Агентов <input type="range" id="agentsRange" min="10" max="800" step="10" value="300"><output id="agentsOut">300</output></label>
+    <label>Скорость агента <input type="range" id="speedAntRange" min="4" max="30" value="16"><output id="speedAntOut">1.6</output></label>
+    <label>Блуждание <input type="range" id="wanderRange" min="0" max="100" value="30"><output id="wanderOut">0.30</output></label>
+    <label>Сенсор: дистанция <input type="range" id="sensorRange" min="2" max="12" value="7"><output id="sensorOut">7</output></label>
+    <div class="btnrow"><button id="btnLoss">Эксперимент: убрать 30% агентов</button></div>
+  </section>
+
+  <section class="pgroup">
+    <h3>Феромоны</h3>
+    <label>Испарение ρ <input type="range" id="evapRange" min="2" max="80" value="20"><output id="evapOut">0.020</output></label>
+    <label>Депозит A <input type="range" id="depositRange" min="1" max="15" value="6"><output id="depositOut">6</output></label>
+  </section>
+
+  <section class="pgroup">
+    <h3>Монитор</h3>
+    <div class="stat-grid">
+      <div><b id="statAgents">—</b><i>агентов</i></div>
+      <div><b id="statCarrying">—</b><i>несущих</i></div>
+      <div><b id="statCollected">—</b><i>собрано</i></div>
+      <div><b id="statRate">—</b><i>доставок/300 ш.</i></div>
+      <div><b id="statTrip">—</b><i>ср. маршрут</i></div>
+      <div><b id="statShare">—</b><i>доля короткой</i></div>
+    </div>
+    <div id="chartWrap"><canvas id="chart" height="140"></canvas></div>
+  </section>
+
+  <section class="pgroup">
+    <h3>Прогоны · Observatory v0.2</h3>
+    <div class="btnrow"><button id="btnRunSave">Сохранить текущий прогон</button></div>
+    <p class="dim" id="runsEmpty">Сохраните несколько прогонов (например, мост с разным ρ) и сравните кривые.</p>
+    <ul id="runsList" class="runslist"></ul>
+    <label>Метрика
+      <select id="metricSel">
+        <option value="collected">Собрано</option>
+        <option value="shortShare">Доля короткой ветви</option>
+      </select>
+    </label>
+    <div class="btnrow"><button id="btnCompare">Сравнить выбранные</button></div>
+    <div id="compareWrap" style="display:none">
+      <div id="compareChartWrap"><canvas id="compareChart"></canvas></div>
+      <p class="dim" id="compareNote"></p>
+      <table id="compareTable" class="cmptable"></table>
+      <p class="dim">*Среднее последних 10% выборок. NaN-точки (нет данных о ветви вне моста) пропускаются.</p>
+    </div>
+  </section>
+
+  <section class="pgroup">
+    <h3>Проверка и данные</h3>
+    <div class="btnrow"><button id="btnSelftest">Прогнать самотест</button></div>
+    <ul id="selftestOut" class="testlist"></ul>
+    <div class="btnrow">
+      <button id="btnSave">Сохранить состояние</button>
+      <button id="btnLoad">Восстановить</button>
+    </div>
+    <div class="btnrow">
+      <button id="btnJson">Экспорт JSON</button>
+      <button id="btnCsv">Экспорт CSV</button>
+    </div>
+  </section>
+
+  <section class="pgroup notes">
+    <h3>Модель</h3>
+    <p class="formula">Стееринг: поворот к max из 3 сенсоров (±sa, дистанция sd), иначе блуждание ang += (2u−1)·w</p>
+    <p class="formula">Стигмергия: P += A за шаг; испарение P := P·(1−ρ) раз в 3 шага</p>
+    <p class="dim">Допущения: точечные агенты, вместимость 1 единица еды, без диффузии феромона, сенсор не видит сквозь стены. Несущие имеют слабый врождённый уклон к гнезду (path integration, как у реальных муравьёв) — выбор ветви в мосту при этом чисто феромонный. Вся случайность — seeded RNG: один seed даёт побитово одинаковый прогон. Доля короткой ветви — скользящее окно 200 возвратов (только в арене «Двойной мост»). Контрольная точка: позиции точны, поля феромона приближённы (квантование 8 бит), состояние ГСЧ не сохраняется.</p>
+  </section>
+</aside>
+
+<div id="toast"></div>
+
+<script src="../../core/rng.js"></script>
+<script src="../../core/metrics.js"></script>
+<script src="../../core/grid.js"></script>
+<script src="../../core/runstore.js"></script>
+<script src="js/sim/pheromone.js"></script>
+<script src="js/sim/world.js"></script>
+<script src="js/sim/colony.js"></script>
+<script src="js/sim/arenas.js"></script>
+<script src="js/sim/selftest.js"></script>
+<script src="js/render/renderer.js"></script>
+<script src="../../vendor/chart.umd.min.js"></script>
+<script src="js/ui/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
