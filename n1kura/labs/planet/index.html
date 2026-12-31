@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>N1KURA LAB · PLANET FORGE</title>
+<meta name="description" content="N1KURA LAB — генератор процедурных планет с честной физикой: гравитация, равновесная температура, парник, Кеплер, зоны климата, отчёт пригодности.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand">N1KURA&nbsp;<span>LAB</span><em>PLANET FORGE · v1.0.0-mvp</em></div>
+  <div class="hstat"><span id="statRun">● РАБОТАЕТ</span><span id="statFps">— FPS</span></div>
+  <button id="panelToggle" class="icon-btn" aria-label="Панель параметров">☰</button>
+</header>
+
+<main id="stage">
+  <div id="canvasWrap"><canvas id="view" width="960" height="720"></canvas></div>
+  <div id="zoomBar">
+    <button id="zoomOutBtn" title="Уменьшить">−</button>
+    <input type="range" id="zoomRange" min="50" max="400" value="100" title="Масштаб">
+    <button id="zoomInBtn" title="Увеличить">+</button>
+    <span class="zlabel" id="zoomLabel">×1</span>
+    <button id="zoomFullBtn" title="Во весь экран">⛶</button>
+  </div>
+  <div id="hint">Перетаскивание — вращение камеры · колесо — зум · Space — пауза вращения · рельеф преувеличен ×0.06</div>
+</main>
+
+<aside id="panel">
+  <section class="pgroup">
+    <h3>Эксперимент</h3>
+    <label class="seedrow">Seed <input id="seedInput" value="forge-001" spellcheck="false"><button id="seedApply">OK</button></label>
+    <div class="btnrow">
+      <button id="btnPause">⏸ Пауза</button>
+      <button id="btnReset">Сброс</button>
+    </div>
+    <div class="btnrow">
+      <button id="pEarth">Земля</button>
+      <button id="pMars">Марс</button>
+      <button id="pVenus">Венера</button>
+      <button id="pRandom">Случайная</button>
+    </div>
+    <label class="switch"><input type="checkbox" id="cbSpin" checked><span>Осевое вращение</span></label>
+    <label class="switch"><input type="checkbox" id="cbRings"><span>Кольца</span></label>
+    <label class="switch"><input type="checkbox" id="cbAtmo" checked><span>Атмосфера (rim)</span></label>
+  </section>
+
+  <section class="pgroup">
+    <h3>Физика планеты</h3>
+    <label>Масса, M⊕ <input type="range" id="massRange" min="5" max="200" value="10"><output id="massOut">1.00</output></label>
+    <label>Радиус, R⊕ <input type="range" id="radiusRange" min="3" max="50" value="10"><output id="radiusOut">1.00</output></label>
+    <label>Светимость звезды, L☉ <input type="range" id="lumRange" min="10" max="500" value="100"><output id="lumOut">1.00</output></label>
+    <label>Дистанция, а.е. <input type="range" id="distRange" min="20" max="300" value="100"><output id="distOut">1.00</output></label>
+    <label>Масса звезды, M☉ <input type="range" id="starRange" min="30" max="200" value="100"><output id="starOut">1.00</output></label>
+    <label>Альбедо <input type="range" id="albedoRange" min="5" max="90" value="30"><output id="albedoOut">0.30</output></label>
+    <div class="btnrow"><button id="btnAsteroid">☄ Удар астероида (пыль)</button></div>
+  </section>
+
+  <section class="pgroup">
+    <h3>Атмосфера</h3>
+    <label>Давление, бар <input type="range" id="pressureRange" min="0" max="920" value="10"><output id="pressureOut">1.00</output></label>
+    <label>N₂ <input type="range" id="n2Range" min="0" max="100" value="77"></label>
+    <label>O₂ <input type="range" id="o2Range" min="0" max="100" value="21"></label>
+    <label>CO₂ <input type="range" id="co2Range" min="0" max="100" value="0"></label>
+    <label>H₂O <input type="range" id="h2oRange" min="0" max="100" value="1"></label>
+    <label>CH₄ <input type="range" id="ch4Range" min="0" max="100" value="0"></label>
+    <p class="dim" id="atmSum">Σ долей = 0.99</p>
+  </section>
+
+  <section class="pgroup">
+    <h3>Поверхность и ориентация</h3>
+    <label>Доля воды <input type="range" id="waterRange" min="0" max="100" value="70"><output id="waterOut">0.70</output></label>
+    <label>Уровень моря <input type="range" id="seaRange" min="-60" max="60" value="5"><output id="seaOut">0.05</output></label>
+    <label>Наклон оси <input type="range" id="tiltRange" min="0" max="45" value="23"><output id="tiltOut">23.4°</output></label>
+    <label>Сутки (лог-шкала) <input type="range" id="dayRange" min="0" max="1000" value="361"><output id="dayOut">24.0 ч</output></label>
+  </section>
+
+  <section class="pgroup">
+    <h3>Монитор</h3>
+    <div class="stat-grid">
+      <div><b id="statG">—</b><i>g, м/с²</i></div>
+      <div><b id="statTeq">—</b><i>T_eq, К</i></div>
+      <div><b id="statTs">—</b><i>T_s, К</i></div>
+      <div><b id="statTequator">—</b><i>T экватор</i></div>
+      <div><b id="statTpole">—</b><i>T полюс</i></div>
+      <div><b id="statYear">—</b><i>год, сут</i></div>
+      <div><b id="statDay">—</b><i>сутки</i></div>
+      <div><b id="statOcean">—</b><i>океан</i></div>
+      <div><b id="statLand">—</b><i>суша</i></div>
+      <div><b id="statIce">—</b><i>лёд</i></div>
+    </div>
+  </section>
+
+  <section class="pgroup">
+    <h3>Отчёт пригодности</h3>
+    <p id="reportVerdict" class="verdict">—</p>
+    <ul id="reportList" class="testlist"></ul>
+  </section>
+
+  <section class="pgroup">
+    <h3>Проверка и данные</h3>
+    <div class="btnrow"><button id="btnSelftest">Прогнать самотест</button></div>
+    <ul id="selftestOut" class="testlist"></ul>
+    <div class="btnrow"><button id="btnJson">Экспорт JSON</button></div>
+    <p class="dim">Планета — генератор, не временной ряд: Observatory-прогоны не применимы; экспорт JSON сохраняет полную конфигурацию и характеристики.</p>
+  </section>
+
+  <section class="pgroup notes">
+    <h3>Модель</h3>
+    <p class="formula">g = G·M/R²</p>
+    <p class="formula">T_eq = [L(1−A)/(16π·σ·d²)]^(1/4)</p>
+    <p class="formula">T_s = T_eq·(1 + τ)^(1/4); τ = P·Σ(w·x) — слэб-модель</p>
+    <p class="formula">T_local = T_s − 40·sin²φ (эмпирика широт)</p>
+    <p class="formula">Год: T² = 4π²·d³/(G·M★) (Кеплер)</p>
+    <p class="dim">Допущения: без циркуляции атмосферы, облаков, спектральных парниковых полос и течений — слэб-модель ЗАВЫШАЕТ парник при P≫1 бар (Венера: модель ≫ реальных 737 К). Калибровка весов парника: Земля (P=1) → T_s ≈ 288 К (самотест). Визуальный рельеф преувеличен ×0.06. Состав атмосферы — доли, Σ может ≠ 1 (τ аддитивен). Планета — генератор, не временной ряд. Все константы и калибровка — в sim/physics.js (тестируются в Node).</p>
+  </section>
+</aside>
+
+<div id="toast"></div>
+
+<script src="../../core/rng.js"></script>
+<script src="../../core/metrics.js"></script>
+<script src="../../core/grid.js"></script>
+<script src="../../core/runstore.js"></script>
+<script src="js/sim/physics.js"></script>
+<script src="js/sim/noise.js"></script>
+<script src="js/sim/surface.js"></script>
+<script src="js/sim/planets.js"></script>
+<script src="js/sim/selftest.js"></script>
+<script src="../../vendor/three.min.js"></script>
+<script src="js/render/renderer.js"></script>
+<script src="js/ui/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
