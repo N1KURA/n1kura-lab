@@ -95,47 +95,98 @@
     }
 
     /**
-     * Сравнение прогонов по метрике.
-     * Кривые выравниваются по индексу выборки (общая длина = минимальной).
-     * Возвращает { times, curves:[{id,label,values}], stats:[{id,label,final,mean,σ}],
-     *              meanCurve, sigmaCurve, note }.
+     * Сравнение прогонов по метрике НА ОБЩЕЙ ВРЕМЕННОЙ ШКАЛЕ.
+     * Кривые приводятся к общему гриду из N точек линейной интерполяцией
+     * по временным меткам (а не по индексу выборки) — корректно для прогонов
+     * с разной частотой записи. Сравнивается только пересечение диапазонов:
+     * [max(стартов), min(концов)].
+     * Возвращает { times, curves, stats, mean, sigma, spread, meanCurve, sigmaCurve, note }.
      */
     compare(ids, metric) {
       const runs = ids.map((id) => this.getRun(id)).filter(Boolean)
         .filter((r) => r.metrics && r.metrics.series && Array.isArray(r.metrics.series[metric]));
       if (runs.length < 2) throw new Error('Для сравнения нужно минимум 2 прогона с метрикой «' + metric + '»');
-      const minLen = Math.min(...runs.map((r) => r.metrics.series[metric].length));
-      if (minLen < 2) throw new Error('Слишком короткие серии метрик');
-      const curves = runs.map((r) => ({
-        id: r.id,
-        label: `${r.lab}${r.mode ? '/' + r.mode : ''} · seed ${r.seed}`,
-        values: r.metrics.series[metric].slice(0, minLen)
-      }));
-      // устойчивое значение прогона = среднее последних 10% выборок
-      const tail = Math.max(1, Math.floor(minLen / 10));
-      const stats = curves.map((c) => {
-        const tailVals = c.values.slice(minLen - tail);
-        const m = tailVals.reduce((a, b) => a + b, 0) / tailVals.length;
-        return { id: c.id, label: c.label, final: c.values[minLen - 1], mean: m };
+      for (const r of runs) {
+        const times = r.metrics.times;
+        if (!Array.isArray(times) || times.length !== r.metrics.series[metric].length ||
+            times.length < 2) {
+          throw new Error('Прогон ' + r.id + ': некорректные временные метки');
+        }
+        for (let i = 1; i < times.length; i++) {
+          if (!(times[i] >= times[i - 1])) {
+            throw new Error('Прогон ' + r.id + ': временные метки не монотонны');
+          }
+        }
+      }
+      // пересечение временных диапазонов
+      const tStart = Math.max(...runs.map((r) => r.metrics.times[0]));
+      const tEnd = Math.min(...runs.map((r) => r.metrics.times[r.metrics.times.length - 1]));
+      if (!(tEnd > tStart)) throw new Error('Временные диапазоны прогонов не пересекаются');
+      const GRID = 200;
+      const times = [];
+      const dt = (tEnd - tStart) / (GRID - 1);
+      for (let i = 0; i < GRID; i++) times.push(tStart + dt * i);
+
+      // линейная интерполяция кривой в момент t (NaN пропускаются: берётся
+      // ближайшая валидная точка с каждой стороны; если нет — NaN)
+      const sampleAt = (timesArr, valuesArr, t) => {
+        let lo = 0, hi = timesArr.length - 1;
+        if (t <= timesArr[0]) return valuesArr[0];
+        if (t >= timesArr[hi]) return valuesArr[hi];
+        while (hi - lo > 1) {
+          const mid = (lo + hi) >> 1;
+          if (timesArr[mid] <= t) lo = mid; else hi = mid;
+        }
+        const v0 = valuesArr[lo], v1 = valuesArr[hi];
+        if (Number.isNaN(v0) || Number.isNaN(v1)) return NaN;
+        const span = timesArr[hi] - timesArr[lo] || 1;
+        return v0 + (v1 - v0) * ((t - timesArr[lo]) / span);
+      };
+
+      const curves = runs.map((r) => {
+        const timesArr = r.metrics.times;
+        const src = r.metrics.series[metric];
+        const values = times.map((t) => sampleAt(timesArr, src, t));
+        return { id: r.id, label: `${r.lab}${r.mode ? '/' + r.mode : ''} · seed ${r.seed}`, values };
       });
-      const mean = stats.reduce((a, b) => a + b.mean, 0) / stats.length;
-      const variance = stats.reduce((a, b) => a + (b.mean - mean) ** 2, 0) / (stats.length - 1);
+
+      // устойчивое значение = среднее последних 10% общего грида
+      const tail = Math.max(1, Math.floor(GRID / 10));
+      const stats = curves.map((c) => {
+        const tailVals = c.values.slice(GRID - tail).filter((v) => Number.isFinite(v));
+        const m = tailVals.length ? tailVals.reduce((a, b) => a + b, 0) / tailVals.length : NaN;
+        const lastFinite = (() => {
+          for (let i = GRID - 1; i >= 0; i--) if (Number.isFinite(c.values[i])) return c.values[i];
+          return NaN;
+        })();
+        return { id: c.id, label: c.label, final: lastFinite, mean: m };
+      });
+      const validMeans = stats.map((s) => s.mean).filter((v) => Number.isFinite(v));
+      if (validMeans.length < 2) throw new Error('Мало валидных (не NaN) значений для сравнения');
+      const mean = validMeans.reduce((a, b) => a + b, 0) / validMeans.length;
+      const variance = validMeans.reduce((a, b) => a + (b - mean) ** 2, 0) / (validMeans.length - 1);
       const sigma = Math.sqrt(variance);
       const meanCurve = [], sigmaCurve = [];
-      for (let i = 0; i < minLen; i++) {
-        let s = 0;
-        for (const c of curves) s += c.values[i];
-        meanCurve.push(s / curves.length);
+      for (let i = 0; i < GRID; i++) {
+        const vals = curves.map((c) => c.values[i]).filter((v) => Number.isFinite(v));
+        if (vals.length >= 2) {
+          const m = vals.reduce((a, b) => a + b, 0) / vals.length;
+          meanCurve.push(m);
+          sigmaCurve.push(Math.sqrt(vals.reduce((a, b) => a + (b - m) ** 2, 0) / (vals.length - 1)));
+        } else {
+          meanCurve.push(NaN);
+          sigmaCurve.push(NaN);
+        }
       }
-      for (let i = 0; i < minLen; i++) {
-        let s = 0;
-        for (const c of curves) s += (c.values[i] - meanCurve[i]) ** 2;
-        sigmaCurve.push(Math.sqrt(s / (curves.length - 1)));
-      }
-      const note = (new Set(runs.map((r) => r.mode))).size > 1
+      let note = (new Set(runs.map((r) => r.mode))).size > 1
         ? 'Внимание: сравниваются разные режимы лаборатории'
         : '';
-      return { metric, times: runs[0].metrics.times.slice(0, minLen), curves, stats,
+      const spans = runs.map((r) => r.metrics.times[r.metrics.times.length - 1] - r.metrics.times[0]);
+      if (tEnd - tStart < 0.25 * Math.max(...spans)) {
+        note = (note ? note + ' · ' : '') +
+          'Внимание: сравнивается меньше четверти длительности самого длинного прогона';
+      }
+      return { metric, times, curves, stats,
                mean, sigma, spread: Math.abs(mean) > 1e-12 ? sigma / Math.abs(mean) : null,
                meanCurve, sigmaCurve, note };
     }

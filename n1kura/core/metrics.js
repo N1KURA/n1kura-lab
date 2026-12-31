@@ -28,7 +28,13 @@
       if (this.times.length > this.cap) this._decimate();
     }
 
-    /** Прореживание вдвое (сохраняет форму кривых, ограничивает память). */
+    /**
+     * Прореживание вдвое. ВАЖНО: децимация КАСКАДНАЯ — при каждом превышении
+     * лимита срезается половина, поэтому плотность старых точек ниже плотности
+     * новых. Форма кривых сохраняется, но series НЕ является равномерной
+     * выборкой по времени: для статистик по времени не полагайтесь на неё
+     * после децимации (см. тест в core/tests/core.test.mjs).
+     */
     _decimate() {
       const half = (a) => a.filter((_, i) => i % 2 === 0);
       this.times = half(this.times);
@@ -45,6 +51,25 @@
     last(name) {
       const s = this.series[name];
       return s && s.length ? s[s.length - 1] : NaN;
+    }
+
+    /** Статистика серии: n (валидных), mean, σ, min, max, nNaN, first/last метки. */
+    stats(name) {
+      const s = this.series[name];
+      if (!s || !s.length) return null;
+      let n = 0, nNaN = 0, sum = 0, sum2 = 0, min = Infinity, max = -Infinity;
+      for (const v of s) {
+        if (Number.isFinite(v)) {
+          n++; sum += v; sum2 += v * v;
+          if (v < min) min = v;
+          if (v > max) max = v;
+        } else nNaN++;
+      }
+      const mean = n ? sum / n : NaN;
+      // выборочная σ (несмещённая, деление на n−1) — согласована с RunStore.compare
+      const sigma = n > 1 ? Math.sqrt(Math.max(0, (sum2 - n * mean * mean) / (n - 1))) : 0;
+      return { n, nNaN, mean, sigma, min: n ? min : NaN, max: n ? max : NaN,
+               t0: this.times[0], t1: this.times[this.times.length - 1] };
     }
 
     toJSON() {
