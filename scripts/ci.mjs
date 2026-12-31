@@ -50,7 +50,8 @@ const suites = [
   'n1kura/labs/genesis/tests/genesis.test.mjs',
   'n1kura/labs/swarm/tests/swarm.test.mjs',
   'n1kura/labs/alife/tests/alife.test.mjs',
-  'n1kura/labs/mind/tests/mind.test.mjs'
+  'n1kura/labs/mind/tests/mind.test.mjs',
+  'n1kura/labs/observatory/tests/observatory.test.mjs'
 ];
 for (const suite of suites) {
   console.log(`\n=== ${suite} ===`);

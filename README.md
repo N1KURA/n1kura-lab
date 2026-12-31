@@ -18,6 +18,7 @@
 | ARTIFICIAL LIFE 2.0 — геномы, отбор, климатические вымирания | ✅ v1.0.0-mvp | `n1kura/labs/alife/` (сборка скриптом) |
 | EMERGENT MIND — агенты-ученики, сигнальная сеть, абляции | ✅ v1.0.0-mvp | `n1kura/labs/mind/` (сборка скриптом) |
 | PLANET FORGE — генератор планет с честной физикой (3D, Three.js) | ✅ v1.0.0-mvp | `n1kura/labs/planet/` (сборка скриптом) |
+| OBSERVATORY — реестр прогонов, сравнение, серии по seed'ам | ✅ v1.0.0-mvp | `n1kura/labs/observatory/` (сборка скриптом) |
 | Observatory — воспроизводимые эксперименты (ядро) | ✅ v0.2 | встроено в лаборатории |
 
 Автономные сборки генерируются и в git не хранятся:
@@ -29,6 +30,7 @@ node scripts/build-swarm.mjs
 node scripts/build-alife.mjs
 node scripts/build-mind.mjs
 node scripts/build-planet.mjs
+node scripts/build-observatory.mjs
 ```
 
-Проверка: `node n1kura/labs/<lab>/tests/<lab>.test.mjs` (GRAVITY 11, GENESIS 13, SWARM 10, ALIFE 10, MIND 10, PLANET 10 проверок; код выхода 1 при провале).
+Проверка: `node n1kura/labs/<lab>/tests/<lab>.test.mjs` (GRAVITY 11, GENESIS 13, SWARM 10, ALIFE 10, MIND 10, PLANET 10, OBSERVATORY 9 проверок; код выхода 1 при провале).

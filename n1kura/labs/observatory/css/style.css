@@ -1,0 +1,57 @@
+/* N1KURA LAB — OBSERVATORY — style.css (тема лаборатории, документный layout) */
+:root {
+  --bg: #03060d; --panel: rgba(9, 15, 27, 0.94);
+  --panel-border: rgba(62, 230, 255, 0.18);
+  --accent: #3ee6ff; --accent2: #ff6b9d; --warn: #ffd166; --ok: #3ef0a8;
+  --text: #c9d8e8; --dim: #7f95aa;
+  --mono: ui-monospace, 'Cascadia Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--bg); color: var(--text); font-family: var(--mono); font-size: 13px; }
+#topbar {
+  position: sticky; top: 0; height: 46px; display: flex; align-items: center; gap: 14px;
+  padding: 0 16px; background: rgba(4, 8, 16, 0.95); border-bottom: 1px solid var(--panel-border);
+  z-index: 30; backdrop-filter: blur(6px);
+}
+.brand { font-weight: 700; letter-spacing: 2px; text-shadow: 0 0 12px rgba(62, 230, 255, 0.45); }
+.brand span { color: var(--accent); }
+.brand em { font-style: normal; font-weight: 400; font-size: 11px; color: var(--accent2); margin-left: 10px; border-left: 1px solid rgba(255,107,157,0.4); padding-left: 10px; }
+.hstat { margin-left: auto; font-size: 11px; color: var(--dim); letter-spacing: 1px; }
+#hub { max-width: 1180px; margin: 0 auto; padding: 18px 16px 60px; }
+.pgroup {
+  border: 1px solid rgba(62, 230, 255, 0.14); border-radius: 8px;
+  padding: 12px 14px; margin: 14px 0; background: var(--panel);
+}
+.pgroup h3 { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+.dashgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.card { border: 1px solid rgba(127,149,170,0.22); border-radius: 8px; padding: 10px 12px; background: rgba(10,18,32,0.8); }
+.card h4 { font-size: 12px; color: var(--text); letter-spacing: 1px; margin-bottom: 6px; }
+.card p { font-size: 11px; color: var(--dim); margin: 2px 0; }
+.card b { color: var(--accent); }
+.btnrow { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; align-items: center; }
+button { font-family: var(--mono); font-size: 12px; color: var(--text); background: rgba(14,24,42,0.9); border: 1px solid rgba(62,230,255,0.3); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+button:hover { border-color: var(--accent); box-shadow: 0 0 10px rgba(62,230,255,0.25); }
+button.active { color: var(--accent); box-shadow: 0 0 10px rgba(62,230,255,0.3); background: rgba(24,46,74,0.9); }
+button.del { padding: 0 7px; color: var(--accent2); border-color: rgba(255,107,157,0.4); }
+button:disabled { opacity: 0.5; cursor: wait; }
+label { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--dim); margin: 6px 0; flex-wrap: wrap; }
+label input[type="text"], label input[type="number"], select, input[type="file"] {
+  font-family: var(--mono); font-size: 12px; background: rgba(14,24,42,0.9); color: var(--text);
+  border: 1px solid rgba(62,230,255,0.3); border-radius: 5px; padding: 4px 7px; color-scheme: dark;
+}
+label input[type="text"] { color: var(--accent); }
+.runslist, .testlist { list-style: none; margin: 6px 0; }
+.runrow { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
+.runlabel { flex: 1; font-size: 11px; color: var(--text); }
+.cmptable { width: 100%; border-collapse: collapse; font-size: 11px; margin: 6px 0; }
+.cmptable th, .cmptable td { border: 1px solid rgba(127,149,170,0.2); padding: 4px 6px; text-align: left; }
+.cmptable th { color: var(--accent); }
+.dim { font-size: 10.5px; color: var(--dim); line-height: 1.5; }
+.testlist li.pass { color: var(--ok); } .testlist li.fail { color: #ff7b7b; }
+.testlist .tdetail { display: block; color: var(--dim); font-size: 10px; }
+.verdict { font-size: 12px; padding: 6px 8px; border-radius: 6px; background: rgba(62,230,255,0.06); }
+.note { font-size: 11px; padding: 4px 0; border-bottom: 1px dashed rgba(127,149,170,0.2); }
+.notetag { color: var(--accent2); } .notets { color: var(--dim); font-size: 9.5px; margin-left: 8px; }
+#seriesProgress { accent-color: var(--accent); height: 10px; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
+progress { color: var(--accent); }

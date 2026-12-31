@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>N1KURA LAB · OBSERVATORY</title>
+<meta name="description" content="N1KURA LAB — центральная научная платформа: реестр прогонов, сравнение экспериментов, серии по seed'ам, журнал наблюдений.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand">N1KURA&nbsp;<span>LAB</span><em>OBSERVATORY · v1.0.0-mvp</em></div>
+  <div class="hstat"><span>ядро v0.2 · CI ✓</span></div>
+</header>
+
+<main id="hub">
+  <section class="pgroup">
+    <h3>Лаборатории</h3>
+    <div id="dashCards" class="dashgrid"></div>
+    <p class="dim">Прогоны всех лабораторий хранятся в общем реестре (localStorage, до 40 последних). PLANET FORGE — генератор: прогоны не применимы, конфигурации выгружаются JSON-экспортом лаборатории.</p>
+  </section>
+
+  <section class="pgroup">
+    <h3>Реестр прогонов (<span id="runsCount">0</span>)</h3>
+    <div class="btnrow" id="labFilter">
+      <button class="active" data-lab="">Все</button>
+      <button data-lab="gravity">Gravity</button>
+      <button data-lab="genesis">Genesis</button>
+      <button data-lab="swarm">Swarm</button>
+      <button data-lab="alife">ALife</button>
+      <button data-lab="mind">Mind</button>
+    </div>
+    <p class="dim" id="runsEmpty">Прогонов пока нет: запустите эксперименты в лабораториях и нажмите «Сохранить текущий прогон», либо импортируйте JSON-экспорты ниже.</p>
+    <table class="cmptable"><tbody id="runsBody"></tbody></table>
+  </section>
+
+  <section class="pgroup">
+    <h3>Импорт и экспорт</h3>
+    <div class="btnrow">
+      <label class="filelabel">Импорт JSON прогонов<input type="file" id="importFile" multiple accept=".json"></label>
+      <button id="btnExportJson">Экспорт всех (JSON)</button>
+      <button id="btnExportCsv">Экспорт реестра (CSV)</button>
+    </div>
+    <p class="dim">Формат импорта — JSON-экспорт лаборатории (lab, algoVersion, seed, config, metrics{times,series}). Прогоны с разной частотой записи корректно сравниваются: выравнивание по времени с линейной интерполяцией.</p>
+  </section>
+
+  <section class="pgroup">
+    <h3>Сравнение прогонов</h3>
+    <div id="cmpRuns" class="runslist"></div>
+    <label>Метрика <select id="cmpMetric"></select></label>
+    <div class="btnrow"><button id="btnCompare">Сравнить выбранные</button></div>
+    <div id="cmpOut" style="display:none">
+      <div id="cmpChartWrap" style="height:170px"><canvas id="cmpChart"></canvas></div>
+      <p class="dim" id="cmpNote"></p>
+      <table id="cmpTable" class="cmptable"></table>
+    </div>
+  </section>
+
+  <section class="pgroup">
+    <h3>Серии по seed'ам (неблокирующий раннер)</h3>
+    <label>Протокол <select id="seriesSel"></select></label>
+    <label>Запусков (seed) <input type="number" id="seriesRuns" min="1" max="100" value="10"></label>
+    <label>Шагов в запуске <input type="number" id="seriesSteps" min="500" max="20000" step="500" value="6000"></label>
+    <div class="btnrow"><button id="btnSeries">Выполнить серию</button></div>
+    <progress id="seriesProgress" max="100" value="0" style="display:none;width:100%"></progress>
+    <p class="dim" id="seriesSummary"></p>
+    <div id="seriesOut" style="display:none">
+      <table id="seriesTable" class="cmptable"></table>
+      <div class="btnrow"><button id="btnSeriesJson">Скачать отчёт серии (JSON)</button></div>
+    </div>
+    <p class="dim">Протоколы детерминированы по seed: повтор серии даёт тот же отчёт. Mind-протокол — парный: каждый seed с сигналами и без (выигрыш сигналов).</p>
+  </section>
+
+  <section class="pgroup">
+    <h3>Журнал наблюдений</h3>
+    <div class="btnrow">
+      <label>Тег <input id="noteTag" placeholder="гипотеза / аномалия / план" style="max-width:220px"></label>
+      <label>Заметка <input id="noteText" placeholder="текст наблюдения" style="min-width:280px"></label>
+      <button id="btnNoteAdd">Добавить</button>
+    </div>
+    <p class="dim" id="notesEmpty">Заметок нет.</p>
+    <ul id="notesList" class="runslist"></ul>
+  </section>
+</main>
+
+<div id="toast"></div>
+
+<script src="../../core/rng.js"></script>
+<script src="../../core/metrics.js"></script>
+<script src="../../core/grid.js"></script>
+<script src="../../core/runstore.js"></script>
+<script src="../../core/spatial.js"></script>
+<script src="../swarm/js/sim/pheromone.js"></script>
+<script src="../swarm/js/sim/world.js"></script>
+<script src="../swarm/js/sim/colony.js"></script>
+<script src="../swarm/js/sim/arenas.js"></script>
+<script src="../alife/js/sim/genome.js"></script>
+<script src="../alife/js/sim/world.js"></script>
+<script src="../alife/js/sim/population.js"></script>
+<script src="../mind/js/sim/world.js"></script>
+<script src="../mind/js/sim/agent.js"></script>
+<script src="../mind/js/sim/swarm.js"></script>
+<script src="js/series.js"></script>
+<script src="js/notes.js"></script>
+<script src="../../vendor/chart.umd.min.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

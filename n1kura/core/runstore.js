@@ -192,5 +192,16 @@
     }
   }
 
+  /** CSV реестра прогонов: одна строка на прогон (метаданные + число точек). */
+  RunStore.runsToCSV = function (runs) {
+    let out = 'lab,mode,seed,algoVersion,savedAt,points\n';
+    for (const r of runs || []) {
+      const pts = (r.metrics && r.metrics.times) ? r.metrics.times.length : 0;
+      const esc = (v) => String(v ?? '').replace(/"/g, '""').replace(/[\r\n]+/g, ' ');
+      out += `${esc(r.lab)},${esc(r.mode)},${esc(r.seed)},${esc(r.algoVersion)},${esc(r.savedAt)},${pts}\n`;
+    }
+    return out;
+  };
+
   g.N1KURA.core.RunStore = RunStore;
 })();
