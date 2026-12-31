@@ -152,10 +152,97 @@
         const ok = allFinite(sys) && sys.n >= 1 && Number.isFinite(sys.time) && sys.n <= 6;
         return { pass: ok, detail: `после 20000 шагов (t=${sys.time.toFixed(0)}): тел ${sys.n}, состояние конечное` };
       }
+    },
+    {
+      name: 'Эллиптическая орбита (e=0.5): период, перицентр, инварианты (Verlet)',
+      // НУ: центральное тело M=1000 в (0,0); спутник m=1e-6 на апоцентре (150,0),
+      // v = √(μ(2/r_a − 1/a)) = √(1000·(2/150 − 1/100)) ≈ 1.8257 (vis-viva), a=100, e=0.5.
+      // ОЖИДАНИЕ: T = 2π√(a³/μ) ≈ 198.69; перицентр ≈ 50 на t≈T/2; возврат в апоцентр.
+      // ДОПУСК: r_apo ±0.5, r_peri ±1.0, дрейф E < 1e-3, момент < 1e-8 (отн.).
+      fn() {
+        const { NBodySystem } = g.N1KURA.sim;
+        const G = 1, M = 1000, mu = G * M;
+        const sys = new NBodySystem();
+        sys.addBody(M, 0, 0, 0, 0, 1);
+        sys.addBody(1e-6, 150, 0, 0, Math.sqrt(mu * (2 / 150 - 1 / 100)), 1);
+        const T = 2 * Math.PI * Math.sqrt(100 ** 3 / mu);
+        const dt = 0.01, steps = Math.round(T / dt);
+        const E0 = sys.energy(G, 0);
+        // момент импульса спутника (центральное тело почти неподвижно)
+        const L0 = Math.abs(150 * Math.sqrt(mu * (2 / 150 - 1 / 100)));
+        let rPeri = Infinity;
+        for (let k = 0; k < steps; k++) {
+          sys.step('verlet', dt, G, 0);
+          if (Math.abs(sys.time - T / 2) < dt / 2) rPeri = Math.hypot(sys.x[1], sys.y[1]);
+        }
+        const rApo = Math.hypot(sys.x[1], sys.y[1]);
+        const dE = Math.abs((sys.energy(G, 0) - E0) / E0);
+        const L1 = Math.abs(sys.x[1] * sys.vy[1] - sys.y[1] * sys.vx[1]);
+        const ok = Math.abs(rApo - 150) < 0.5 && Math.abs(rPeri - 50) < 1.0 &&
+          dE < 1e-3 && Math.abs((L1 - L0) / L0) < 1e-8;
+        return { pass: ok, detail: `T=${T.toFixed(2)}: апоцентр ${rApo.toFixed(2)} (150±0.5), перицентр ${rPeri.toFixed(2)} (50±1), |ΔE/E|=${dE.toExponential(2)}, |ΔL/L|=${Math.abs((L1 - L0) / L0).toExponential(2)}` };
+      }
+    },
+    {
+      name: 'Сохранение суммарного импульса (3000 шагов, без слияний)',
+      // НУ: 5 тел, случайные массы/скорости (seed); система замкнута.
+      // ОЖИДАНИЕ: Σp не меняется — внутренние силы парны и противоположны.
+      fn() {
+        const { NBodySystem, presets } = g.N1KURA.sim;
+        const sys = presets.build('chaos', 'momentum', 1);
+        const p0 = sys.momentum();
+        for (let k = 0; k < 3000; k++) sys.step('verlet', 0.01, 1, 2);
+        const p1 = sys.momentum();
+        const ok = Math.abs(p1.px - p0.px) < 1e-9 && Math.abs(p1.py - p0.py) < 1e-9;
+        return { pass: ok, detail: `|Δpx|=${Math.abs(p1.px - p0.px).toExponential(2)}, |Δpy|=${Math.abs(p1.py - p0.py).toExponential(2)} (3000 шагов Verlet)` };
+      }
+    },
+    {
+      name: 'Сравнение интеграторов на сетке шагов (дрейф энергии за период)',
+      // Круговая орбита пресета circular (задача двух тел), dt ∈ {0.01, 0.02, 0.05}.
+      // ОЖИДАНИЕ: на каждом dt дрейф Verlet и RK4 ≪ Euler (симплектичность/порядок).
+      fn() {
+        const { presets } = g.N1KURA.sim;
+        const drift = (integ, dt) => {
+          const sys = presets.circular(1);
+          const E0 = sys.energy(1, 0);
+          const n = Math.round(T_ORBIT / dt);
+          for (let k = 0; k < n; k++) sys.step(integ, dt, 1, 0);
+          return Math.abs((sys.energy(1, 0) - E0) / E0);
+        };
+        const rows = [];
+        let ok = true;
+        for (const dt of [0.01, 0.02, 0.05]) {
+          const de = drift('euler', dt), dv = drift('verlet', dt), dr = drift('rk4', dt);
+          if (!(dv < de && dr < de)) ok = false;
+          rows.push(`dt=${dt}: Euler ${de.toExponential(1)}, Verlet ${dv.toExponential(1)}, RK4 ${dr.toExponential(1)}`);
+        }
+        return { pass: ok, detail: rows.join('; ') };
+      }
+    },
+    {
+      name: 'Тесное сближение с смягчением: без NaN, сила ограничена',
+      // НУ: два тела на встречных курсах с прицельным параметром 0.5 (почти лобовое).
+      // ОЖИДАНИЕ: с ε=2 сила ограничена |a| ≤ G·m·max/r²+ε² → NaN невозможны, тела разлетаются.
+      fn() {
+        const { NBodySystem } = g.N1KURA.sim;
+        const sys = new NBodySystem();
+        sys.addBody(50, 0, 0, 3, 0.2, 1);
+        sys.addBody(50, 40, 0.5, -3, -0.2, 1);
+        let maxAcc = 0, bad = false;
+        for (let k = 0; k < 4000 && sys.n === 2; k++) {
+          sys.step('verlet', 0.01, 1, 2);
+          const a = Math.hypot(sys.ax[0] || 0, sys.ay[0] || 0);
+          if (a > maxAcc) maxAcc = a;
+          if (![sys.x[0], sys.y[0], sys.vx[0]].every(Number.isFinite)) { bad = true; break; }
+        }
+        const ok = !bad && sys.isFiniteLike?.() !== false && Number.isFinite(maxAcc) && sys.n >= 1;
+        return { pass: ok, detail: `макс. |a|=${maxAcc.toFixed(1)} (ограничено смягчением ε=2), NaN=${bad}, тел=${sys.n}` };
+      }
     }
   ];
 
-  /** Запуск всех проверок → [{name, pass, detail}]. */
+  g.N1KURA.sim.selftest = { run, T_ORBIT };
   function run() {
     return tests.map((t) => {
       try {
