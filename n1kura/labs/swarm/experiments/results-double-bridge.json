@@ -1,0 +1,236 @@
+{
+ "experiment": "double-bridge",
+ "lab": "swarm",
+ "algoVersion": "1.0.0-mvp",
+ "protocol": {
+  "runs": 30,
+  "stepsPerRun": 6000,
+  "window": 200,
+  "branchZones": "arenas.buildDoubleBridge"
+ },
+ "results": {
+  "n": 30,
+  "mean": 0.8306666666666664,
+  "sigma": 0.2304633014892682,
+  "median": 0.95,
+  "ci95": [
+   0.7446199181646006,
+   0.9167134151687323
+  ],
+  "shortWins": 27,
+  "shortWinsRatio": 0.9
+ },
+ "runs": [
+  {
+   "seed": "db-0",
+   "steps": 6000,
+   "shortShare": 1,
+   "collected": 2247,
+   "foodLeft": 713
+  },
+  {
+   "seed": "db-1",
+   "steps": 6000,
+   "shortShare": 0.855,
+   "collected": 1387,
+   "foodLeft": 1591
+  },
+  {
+   "seed": "db-2",
+   "steps": 6000,
+   "shortShare": 0.99,
+   "collected": 2488,
+   "foodLeft": 499
+  },
+  {
+   "seed": "db-3",
+   "steps": 6000,
+   "shortShare": 0.995,
+   "collected": 1983,
+   "foodLeft": 973
+  },
+  {
+   "seed": "db-4",
+   "steps": 6000,
+   "shortShare": 0.99,
+   "collected": 1984,
+   "foodLeft": 934
+  },
+  {
+   "seed": "db-5",
+   "steps": 6000,
+   "shortShare": 0.52,
+   "collected": 1784,
+   "foodLeft": 1175
+  },
+  {
+   "seed": "db-6",
+   "steps": 6000,
+   "shortShare": 0.93,
+   "collected": 723,
+   "foodLeft": 2198
+  },
+  {
+   "seed": "db-7",
+   "steps": 6000,
+   "shortShare": 1,
+   "collected": 1473,
+   "foodLeft": 1482
+  },
+  {
+   "seed": "db-8",
+   "steps": 6000,
+   "shortShare": 0.845,
+   "collected": 1020,
+   "foodLeft": 1898
+  },
+  {
+   "seed": "db-9",
+   "steps": 6000,
+   "shortShare": 0.955,
+   "collected": 1465,
+   "foodLeft": 1458
+  },
+  {
+   "seed": "db-10",
+   "steps": 6000,
+   "shortShare": 0.985,
+   "collected": 875,
+   "foodLeft": 2073
+  },
+  {
+   "seed": "db-11",
+   "steps": 6000,
+   "shortShare": 0.995,
+   "collected": 2918,
+   "foodLeft": 51
+  },
+  {
+   "seed": "db-12",
+   "steps": 6000,
+   "shortShare": 0.985,
+   "collected": 2296,
+   "foodLeft": 651
+  },
+  {
+   "seed": "db-13",
+   "steps": 6000,
+   "shortShare": 0.35,
+   "collected": 1448,
+   "foodLeft": 1363
+  },
+  {
+   "seed": "db-14",
+   "steps": 6000,
+   "shortShare": 0.895,
+   "collected": 2296,
+   "foodLeft": 621
+  },
+  {
+   "seed": "db-15",
+   "steps": 6000,
+   "shortShare": 0.615,
+   "collected": 1838,
+   "foodLeft": 1065
+  },
+  {
+   "seed": "db-16",
+   "steps": 6000,
+   "shortShare": 0.855,
+   "collected": 1079,
+   "foodLeft": 1876
+  },
+  {
+   "seed": "db-17",
+   "steps": 6000,
+   "shortShare": 1,
+   "collected": 1502,
+   "foodLeft": 1442
+  },
+  {
+   "seed": "db-18",
+   "steps": 6000,
+   "shortShare": 0.88,
+   "collected": 1694,
+   "foodLeft": 1285
+  },
+  {
+   "seed": "db-19",
+   "steps": 6000,
+   "shortShare": 1,
+   "collected": 1959,
+   "foodLeft": 973
+  },
+  {
+   "seed": "db-20",
+   "steps": 6000,
+   "shortShare": 0.99,
+   "collected": 1197,
+   "foodLeft": 1775
+  },
+  {
+   "seed": "db-21",
+   "steps": 6000,
+   "shortShare": 1,
+   "collected": 2722,
+   "foodLeft": 200
+  },
+  {
+   "seed": "db-22",
+   "steps": 6000,
+   "shortShare": 0.62,
+   "collected": 600,
+   "foodLeft": 2302
+  },
+  {
+   "seed": "db-23",
+   "steps": 6000,
+   "shortShare": 0.95,
+   "collected": 1737,
+   "foodLeft": 1174
+  },
+  {
+   "seed": "db-24",
+   "steps": 6000,
+   "shortShare": 0.66,
+   "collected": 1947,
+   "foodLeft": 968
+  },
+  {
+   "seed": "db-25",
+   "steps": 6000,
+   "shortShare": 0.95,
+   "collected": 2715,
+   "foodLeft": 209
+  },
+  {
+   "seed": "db-26",
+   "steps": 6000,
+   "shortShare": 0.395,
+   "collected": 1488,
+   "foodLeft": 1356
+  },
+  {
+   "seed": "db-27",
+   "steps": 6000,
+   "shortShare": 0.505,
+   "collected": 639,
+   "foodLeft": 2287
+  },
+  {
+   "seed": "db-28",
+   "steps": 6000,
+   "shortShare": 0.21,
+   "collected": 606,
+   "foodLeft": 2256
+  },
+  {
+   "seed": "db-29",
+   "steps": 6000,
+   "shortShare": 1,
+   "collected": 2998,
+   "foodLeft": 0
+  }
+ ],
+ "savedAt": "2026-12-31T18:20:35.757Z"
+}

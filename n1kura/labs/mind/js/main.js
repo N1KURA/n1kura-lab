@@ -112,7 +112,7 @@
         seed: cfg.seed,
         config: { agents: cfg.agents, signals: cfg.signals, memSteps: cfg.memSteps,
                   reactivity: cfg.reactivity, alpha: cfg.alpha, epsilon: cfg.epsilon,
-                  gamma: cfg.gamma },
+                  gamma: cfg.gamma, recordEvery: cfg.recordEvery },
         metrics: state.recorder.toJSON()
       });
       uiApi.toast(rec ? 'Прогон сохранён (' + state.recorder.count() + ' точек)' : 'Хранилище переполнено');

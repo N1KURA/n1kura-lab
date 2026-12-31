@@ -112,7 +112,8 @@
         mode: '',
         seed: cfg.seed,
         config: { sigma: cfg.sigma, moveCost: cfg.moveCost,
-                  climate: state.world.climate, climatePeriod: state.world.climatePeriod },
+                  climate: state.world.climate, climatePeriod: state.world.climatePeriod,
+                  recordEvery: cfg.recordEvery },
         metrics: state.recorder.toJSON()
       });
       uiApi.toast(rec ? 'Прогон сохранён (' + state.recorder.count() + ' точек)' : 'Хранилище переполнено');

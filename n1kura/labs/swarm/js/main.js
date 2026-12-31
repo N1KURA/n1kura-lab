@@ -125,7 +125,8 @@
         mode: cfg.arena,
         seed: cfg.seed,
         config: { agents: cfg.agents, speedAnt: cfg.speedAnt, evap: cfg.evap,
-                  deposit: cfg.deposit, wander: cfg.wander, sensorDist: cfg.sensorDist },
+                  deposit: cfg.deposit, wander: cfg.wander, sensorDist: cfg.sensorDist,
+                  recordEvery: cfg.recordEvery },
         metrics: state.recorder.toJSON()
       });
       uiApi.toast(rec ? 'Прогон сохранён (' + state.recorder.count() + ' точек)' : 'Хранилище переполнено');
