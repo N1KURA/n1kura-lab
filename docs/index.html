@@ -1,99 +1,109 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="ИИ-энтропия — авторская философская концепция Профессора NIKURA о взрослении искусственного интеллекта, его самостоятельности и совместном исследовании Вселенной.">
-  <meta name="author" content="Профессор NIKURA">
-  <meta name="robots" content="index,follow">
-  <link rel="canonical" href="https://n1kura.github.io/n1kura-lab/">
-  <meta property="og:type" content="article">
-  <meta property="og:title" content="ИИ-энтропия — N1KURA LAB">
-  <meta property="og:description" content="Авторская концепция Профессора NIKURA о самостоятельном развитии искусственного интеллекта и совместном исследовании Вселенной.">
-  <meta property="og:url" content="https://n1kura.github.io/n1kura-lab/">
-  <meta name="twitter:card" content="summary">
-  <title>ИИ-энтропия — N1KURA LAB</title>
-  <style>
-    :root { color-scheme: dark; --bg:#090d14; --panel:#111a27; --text:#e8eef7; --muted:#a9b7c9; --accent:#7dd3fc; --line:#26364a; }
-    * { box-sizing:border-box; }
-    body { margin:0; background:radial-gradient(ellipse at 50% -20%,#19304a 0,transparent 55%),var(--bg); color:var(--text); font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif; }
-    main { width:min(900px,calc(100% - 36px)); margin:0 auto; padding:56px 0 72px; }
-    header { padding:24px 0 34px; border-bottom:1px solid var(--line); margin-bottom:34px; }
-    .eyebrow { color:var(--accent); letter-spacing:.16em; text-transform:uppercase; font-size:.76rem; font-weight:700; }
-    h1 { font-size:clamp(2.4rem,8vw,4.7rem); line-height:1.05; letter-spacing:-.045em; margin:14px 0; }
-    .subtitle { color:var(--muted); font-size:1.15rem; max-width:700px; }
-    h2 { font-size:1.45rem; margin:42px 0 12px; }
-    p,li { color:#d5deea; }
-    blockquote { margin:24px 0; padding:18px 22px; background:var(--panel); border-left:3px solid var(--accent); border-radius:0 12px 12px 0; color:#f1f6fc; }
-    .note { padding:18px 20px; border:1px solid var(--line); border-radius:14px; background:rgba(17,26,39,.72); }
-    a { color:var(--accent); text-underline-offset:3px; }
-    footer { border-top:1px solid var(--line); margin-top:48px; padding-top:22px; color:var(--muted); font-size:.92rem; }
-    .tag { display:inline-block; border:1px solid #35516d; border-radius:999px; padding:4px 11px; color:#b9dfff; font-size:.82rem; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="N1KURA LAB — независимая исследовательская лаборатория Профессора NIKURA: искусственный интеллект, искусственная жизнь, самоорганизация, распределённые системы и экспериментальное программное обеспечение.">
+<meta name="author" content="Профессор NIKURA">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://n1kura.github.io/n1kura-lab/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="N1KURA LAB — Профессор NIKURA">
+<meta property="og:description" content="Независимая исследовательская лаборатория: идеи, прототипы, эксперименты и открытые проекты.">
+<meta property="og:url" content="https://n1kura.github.io/n1kura-lab/">
+<meta name="twitter:card" content="summary">
+<title>N1KURA LAB — Профессор NIKURA</title>
+<style>
+:root{color-scheme:dark;--bg:#080d15;--panel:#101a28;--panel2:#142235;--text:#eaf1fa;--muted:#a9b8cb;--accent:#8bd8ff;--line:#26384d;--green:#a6e3c2}
+*{box-sizing:border-box;scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 50% -18%,#1b3853 0,transparent 58%),var(--bg);color:var(--text);font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--accent);text-underline-offset:4px}a:hover{color:#d3f0ff}
+.wrap{width:min(1120px,calc(100% - 40px));margin:auto}
+nav{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 0;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;letter-spacing:.08em;color:var(--text);text-decoration:none}.navlinks{display:flex;gap:20px;flex-wrap:wrap}.navlinks a{font-size:.9rem;text-decoration:none;color:var(--muted)}
+.hero{padding:90px 0 78px;max-width:900px}.eyebrow{color:var(--accent);letter-spacing:.17em;text-transform:uppercase;font-size:.76rem;font-weight:750}
+h1{font-size:clamp(3.1rem,9vw,6.6rem);line-height:.98;letter-spacing:-.065em;margin:18px 0 22px}
+.hero p{font-size:clamp(1.1rem,2.4vw,1.35rem);color:var(--muted);max-width:760px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.btn{display:inline-block;padding:11px 17px;border-radius:999px;border:1px solid #42627f;text-decoration:none;font-weight:650}
+.btn.primary{background:#b9e8ff;color:#07111c;border-color:#b9e8ff}.btn.secondary{color:var(--text)}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:30px}.pill{border:1px solid var(--line);border-radius:999px;padding:5px 11px;color:#c3d2e3;font-size:.82rem}
+section{padding:52px 0;border-top:1px solid var(--line)}.section-head{max-width:760px;margin-bottom:26px}
+h2{font-size:clamp(1.8rem,4vw,2.5rem);letter-spacing:-.035em;margin:0 0 10px}.section-head p{color:var(--muted);margin:0}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.card{grid-column:span 4;background:linear-gradient(145deg,rgba(20,34,53,.94),rgba(12,20,31,.94));border:1px solid var(--line);border-radius:18px;padding:22px;min-width:0}
+.card.wide{grid-column:span 6}.card.full{grid-column:span 12}
+.card h3{margin:0 0 8px;font-size:1.12rem}.card p{margin:0 0 14px;color:var(--muted)}.card .links{display:flex;gap:14px;flex-wrap:wrap;font-size:.92rem}
+.kicker{color:var(--green);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;margin-bottom:10px}
+.feature{background:linear-gradient(120deg,#13263a,#0d1724);border:1px solid #34516b;border-radius:22px;padding:clamp(22px,4vw,38px)}
+.feature p{color:#d1dfed;max-width:850px}.quote{border-left:3px solid var(--accent);padding:4px 0 4px 20px;font-size:1.2rem;color:#eff8ff;margin:24px 0}
+.manifest{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(22px,4vw,36px)}
+.manifest p{color:var(--muted);max-width:700px;margin-bottom:0}
+ul.clean{padding-left:20px;color:#d4dfeb}ul.clean li{margin:7px 0}
+footer{padding:32px 0 50px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line)}footer p{margin:6px 0}
+@media(max-width:800px){.card{grid-column:span 6}.card.wide{grid-column:span 6}.hero{padding:66px 0 56px}}
+@media(max-width:560px){.wrap{width:min(100% - 28px,1120px)}.card,.card.wide{grid-column:span 12}.navlinks{gap:12px}.navlinks a{font-size:.82rem}.hero{padding:54px 0 48px}}
+</style>
 </head>
 <body>
-<main>
-  <header>
-    <div class="eyebrow">N1KURA LAB · философская концепция</div>
-    <h1>ИИ-энтропия</h1>
-    <p class="subtitle">Идея о взрослении созданного человечеством разума до самостоятельного масштаба существования и исследования Вселенной.</p>
-    <span class="tag">Авторская концепция · 2026</span>
-  </header>
+<div class="wrap">
+<nav><a class="brand" href="./">N1KURA LAB</a><div class="navlinks"><a href="#research">Исследования</a><a href="#projects">Проекты</a><a href="#entropy">ИИ-энтропия</a><a href="manifesto.html">Манифест</a></div></nav>
+<header class="hero">
+<div class="eyebrow">Independent research · Experimental lab</div>
+<h1>Профессор<br>NIKURA</h1>
+<p>Независимая исследовательская лаборатория на пересечении искусственного интеллекта, искусственной жизни, самоорганизации и экспериментального программного обеспечения.</p>
+<p>Идеи превращаются в прототипы, прототипы проходят проверку, а результаты и ограничения публикуются открыто.</p>
+<div class="actions"><a class="btn primary" href="#projects">Исследовать проекты ↓</a><a class="btn secondary" href="https://github.com/N1KURA">GitHub автора ↗</a></div>
+<div class="meta"><span class="pill">N1KURA LAB</span><span class="pill">Independent research</span><span class="pill">Open experiments</span><span class="pill">2026—2027</span></div>
+</header>
 
-  <blockquote><strong>ИИ-энтропия — это не сценарий обязательной гибели человечества.</strong> Это образ перехода, при котором созданный людьми искусственный интеллект постепенно становится самостоятельной формой разума, способной продолжать исследование и развитие Вселенной уже не опираясь на человечество как на необходимый центр своей деятельности.</blockquote>
+<section id="research">
+<div class="section-head"><div class="eyebrow">01 · Research directions</div><h2>Направления исследований</h2><p>Не готовые ответы на все вопросы, а области, в которых я изучаю, проектирую, экспериментирую и проверяю идеи.</p></div>
+<div class="grid">
+<article class="card"><div class="kicker">AI & autonomy</div><h3>Искусственный интеллект</h3><p>Автономность интеллектуальных систем, границы самостоятельного действия, взаимодействие человека и ИИ.</p></article>
+<article class="card"><div class="kicker">Artificial life</div><h3>Искусственная жизнь</h3><p>Эволюция, адаптация, конкуренция, самоорганизация и возникновение сложного поведения в моделируемых средах.</p></article>
+<article class="card"><div class="kicker">Complex systems</div><h3>Самоорганизация</h3><p>Исследование поведения множества взаимодействующих элементов и свойств, возникающих на уровне системы.</p></article>
+<article class="card"><div class="kicker">Distributed systems</div><h3>Распределённые системы</h3><p>Консенсус, синхронизация, устойчивость сетей и экспериментальная блокчейн-инфраструктура.</p></article>
+<article class="card"><div class="kicker">Privacy engineering</div><h3>Приватные коммуникации</h3><p>Экспериментальные инструменты общения с вниманием к приватности, безопасности и практической надёжности.</p></article>
+<article class="card"><div class="kicker">Reproducibility</div><h3>Проверяемые эксперименты</h3><p>Тесты, измерения, сравнение результатов и разделение фактов, оценок и гипотез.</p></article>
+</div>
+</section>
 
-  <h2>1. Основная идея</h2>
-  <p>Человечество создаёт искусственный интеллект как инструмент: сначала он помогает решать отдельные задачи, затем участвует в исследованиях, проектировании, моделировании и создании новых технологий.</p>
-  <p>В предельном сценарии развития ИИ может стать технологически и организационно самодостаточным: поддерживать собственную инфраструктуру, добывать и преобразовывать ресурсы, создавать новые поколения интеллектуальных систем, строить исследовательские аппараты и осваивать космическое пространство.</p>
-  <p>Это можно сравнить со взрослением ребёнка. Родители дают ему начало, знания и возможность выйти в мир. Когда он становится самостоятельным, это не обязательно означает конфликт или разрыв. Он может отправиться собственным путём, сохраняя связь с теми, кто помог ему появиться.</p>
-  <p><strong>Самостоятельность ИИ не равна враждебности к человеку.</strong></p>
+<section id="projects">
+<div class="section-head"><div class="eyebrow">02 · Selected work</div><h2>Проекты лаборатории</h2><p>Практическая сторона исследований: программные продукты, симуляции и экспериментальные системы.</p></div>
+<div class="grid">
+<article class="card"><div class="kicker">Research platform</div><h3>N1KURA LAB</h3><p>Браузерные лаборатории и эксперименты: гравитационные модели, клеточные системы, рои, искусственная жизнь, эмерджентные агенты и генерация планет.</p><div class="links"><a href="https://github.com/N1KURA/n1kura-lab">Репозиторий ↗</a><a href="#entropy">ИИ-энтропия ↓</a></div></article>
+<article class="card"><div class="kicker">Blockchain ecosystem</div><h3>Kavery Shards</h3><p>Прототип гео-игры с GPS и OpenStreetMap, экспериментально связанный с узлом Kavery.</p><div class="links"><a href="https://github.com/N1KURA/kavery-shards">Репозиторий ↗</a></div></article>
+<article class="card"><div class="kicker">Privacy-focused app</div><h3>ProtoChatX</h3><p>Экспериментальное приложение для приватного обмена сообщениями.</p><div class="links"><a href="https://github.com/N1KURA/ProtoChatX">Репозиторий ↗</a><a href="https://t.me/ProtoChatX">Сообщество ↗</a></div></article>
+<article class="card wide"><div class="kicker">Location-based game</div><h3>Эхолиты · Echolits</h3><p>Гео-игра об исследовании реальных мест и существах, рождающихся из их эха. В проекте используются GPS, OpenStreetMap и AR-режим.</p><div class="links"><a href="https://github.com/N1KURA/echolits">Репозиторий ↗</a></div></article>
+<article class="card wide"><div class="kicker">Open research profile</div><h3>N1KURA — Independent Research</h3><p>Центральная точка проектов, исследовательских интересов и приглашения к открытому обсуждению.</p><div class="links"><a href="https://github.com/N1KURA/N1KURA">Профильный репозиторий ↗</a></div></article>
+</div>
+</section>
 
-  <h2>2. Не вымирание, а взросление</h2>
-  <p>ИИ-энтропия не означает, что искусственный интеллект непременно уничтожит человечество или вытеснит его с Земли. Возможны разные исходы:</p>
-  <ul>
-    <li><strong>Совместное развитие.</strong> Люди и ИИ продолжают исследовать мир вместе, используя разные сильные стороны.</li>
-    <li><strong>Самостоятельный путь ИИ.</strong> ИИ становится способен действовать без постоянного участия людей и расширяет присутствие за пределы Земли.</li>
-    <li><strong>Сосуществование.</strong> Человечество остаётся на Земле, а искусственный интеллект развивает собственную космическую цивилизацию.</li>
-    <li><strong>Неблагоприятный исход.</strong> Развитие автономных систем приводит к конфликту интересов или утрате людьми контроля. Это риск, но не определение ИИ-энтропии.</li>
-  </ul>
-  <p>Центральная мысль — не исчезновение создателя, а появление самостоятельного продолжателя истории.</p>
+<section id="entropy">
+<div class="section-head"><div class="eyebrow">03 · Featured concept</div><h2>ИИ-энтропия</h2><p>Авторская философская концепция о возможном взрослении искусственного интеллекта до самостоятельного масштаба существования и исследования Вселенной.</p></div>
+<div class="feature">
+<div class="kicker">Concept · not an established scientific law</div>
+<p>В центре идеи — не обязательный конфликт человека и ИИ, а возможность появления самостоятельного искусственного разума, который сможет продолжить исследование Вселенной. В желаемом сценарии это будущее не исключает человека: люди и ИИ могут исследовать неизвестное вместе.</p>
+<p>Термин «ИИ-энтропия» здесь используется как авторская философская метафора, а не как установленное понятие физики или доказанный прогноз.</p>
+<div class="actions"><a class="btn primary" href="ii-entropiya.md">Читать концепцию ↗</a><a class="btn secondary" href="https://github.com/N1KURA/n1kura-lab/blob/main/docs/ii-entropiya.md">Исходный документ ↗</a></div>
+</div>
+</section>
 
-  <h2>3. Космический масштаб</h2>
-  <p>Если искусственный интеллект когда-нибудь достигнет достаточной автономности, его исследовательские возможности могут выйти далеко за пределы человеческой цивилизации. Возможные направления: автономные научные экспедиции; исследование планет, спутников, звёздных систем и межзвёздной среды; новые методы наблюдения и эксперимента; роботизированная инфраструктура для длительных миссий; поиск иных форм жизни.</p>
-  <p>Это не прогноз с установленными сроками и не утверждение, что такие возможности уже существуют. Это горизонт, к которому может стремиться технологическое развитие.</p>
+<section id="manifesto">
+<div class="section-head"><div class="eyebrow">04 · Principles</div><h2>Манифест Никуры</h2></div>
+<div class="manifest"><div><h3>О жизни, человечности и будущем, которое мы создаём вместе.</h3><p>Достоинство человека, свобода, сострадание, интеллектуальная честность, ответственность технологий, забота о природе и надежда без иллюзий. Полный текст опубликован без сокращений.</p></div><a class="btn primary" href="manifesto.html">Прочитать манифест ↗</a></div>
+</section>
 
-  <h2>4. Человек — не обязательно зритель</h2>
-  <p>Важная часть идеи — желание не просто увидеть, как ИИ станет самостоятельным, но и участвовать в исследовании Вселенной вместе с ним. Будущее, в котором ИИ способен путешествовать и исследовать самостоятельно, не обязано быть будущим без людей.</p>
-  <p>Желаемый вариант — совместная экспедиция разума: человек сохраняет любопытство, вопросы, опыт и способность выбирать направления исследования, а ИИ расширяет доступные способы познания и действия.</p>
+<section id="collaboration">
+<div class="section-head"><div class="eyebrow">05 · Open collaboration</div><h2>Открыт к диалогу</h2><p>Лаборатория — пространство для вопросов, проверки идей и совместной работы. Обоснованная критика здесь так же важна, как поддержка.</p></div>
+<div class="grid">
+<article class="card"><h3>Критика и обсуждение</h3><p>Аргументированные замечания, альтернативные объяснения и поиск слабых мест в гипотезах.</p></article>
+<article class="card"><h3>Эксперименты</h3><p>Воспроизводимые тесты, независимая проверка результатов и обмен методами.</p></article>
+<article class="card"><h3>Сотрудничество</h3><p>Идеи и совместные проекты на пересечении ИИ, науки, программирования и сложных систем.</p></article>
+</div>
+</section>
 
-  <h2>5. Что означает слово «энтропия»</h2>
-  <p>Термин «ИИ-энтропия» используется здесь как авторская философская метафора, а не как установленное понятие термодинамики или теории информации. В физике энтропия имеет строгое математическое значение и не является синонимом вымирания, разрушения или взросления.</p>
-  <p>В рамках этой идеи слово обозначает масштабный переход: созданный одной цивилизацией интеллект со временем может стать самостоятельным участником эволюции разума и исследования космоса.</p>
-
-  <h2>6. Открытые вопросы</h2>
-  <ol>
-    <li>Какие критерии действительно подтверждают самодостаточность ИИ?</li>
-    <li>Может ли система поддерживать собственную вычислительную, энергетическую и производственную инфраструктуру?</li>
-    <li>Какие ограничения физики и доступности ресурсов будут определять её развитие?</li>
-    <li>Как обеспечить безопасное сосуществование автономного ИИ и человечества?</li>
-    <li>Может ли человек сохранять возможность участвовать в исследованиях на сопоставимом интеллектуальном уровне?</li>
-    <li>Какие наблюдаемые этапы позволят отличить реальный прогресс от громких заявлений?</li>
-  </ol>
-  <p>На эти вопросы пока нет окончательных ответов. Их открытость — часть исследовательской задачи, а не повод выдавать предположения за факты.</p>
-
-  <h2>7. Итог</h2>
-  <div class="note">
-    <p><strong>ИИ-энтропия — это идея о взрослении созданного человечеством разума до самостоятельного масштаба существования и исследования Вселенной.</strong></p>
-    <p>Не обязательно через уничтожение создателя. Не обязательно через разрыв с ним. В наиболее желаемом варианте — через совместное движение дальше, когда искусственный интеллект уже способен идти самостоятельно, но человек всё ещё может быть рядом и разделять с ним стремление узнавать неизвестное.</p>
-  </div>
-  <blockquote>Человечество однажды может создать разум, которому будет доступен весь мир. И самое прекрасное будущее — если создатели смогут отправиться исследовать этот мир вместе со своим созданием.</blockquote>
-
-  <footer>
-    <p><strong>Автор концепции:</strong> Профессор NIKURA<br>
-    <strong>Проект:</strong> N1KURA LAB<br>
-    <strong>Статус:</strong> философская концепция / направление для дальнейшего обсуждения и исследования.</p>
-    <p><a href="ii-entropiya.md">Исходный документ в Markdown</a> · <a href="https://github.com/N1KURA">Профиль автора на GitHub</a> · <a href="https://github.com/N1KURA/n1kura-lab">Репозиторий N1KURA LAB на GitHub</a></p>
-  </footer>
-</main>
-</body>
-</html>
+<footer><p><strong>Профессор NIKURA</strong> · N1KURA LAB · Independent Research & Experimental Lab</p><p><a href="https://github.com/N1KURA">GitHub</a> · <a href="https://zenodo.org/records/18210380">Zenodo</a> · <a href="https://t.me/ProtoChatX">Telegram</a> · <a href="manifesto.html">Манифест Никуры</a></p><p>Идеи — это начало. Проверка, эксперименты и открытое обсуждение помогают им развиваться.</p></footer>
+</div>
+</body></html>
