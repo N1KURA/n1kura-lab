@@ -304,6 +304,10 @@
     const steps = state.running ? Math.min(speed, cap) : 0;
     for (let k = 0; k < steps; k++) {
       state.sim.step();
+      if (state.sim.clampHits > (frame._lastClamp ?? 0)) {
+        uiApi.toast('⚠ Численный предохранитель Gray-Scott сработал — параметры вне области устойчивости (см. «Модель»)');
+        frame._lastClamp = state.sim.clampHits;
+      }
       if (state.sim.steps % cfg.recordEvery === 0) sampleMetrics();
       state.stepsWindow++;
     }
@@ -317,6 +321,7 @@
       gen: isLife ? state.sim.gen : state.sim.steps,
       density: isLife ? state.sim.density() : state.sim.activeFraction(0.3),
       activity: isLife ? state.sim.activity() : state.sim.changed,
+      clamps: isLife ? NaN : state.sim.clampHits,
       sps: state.stats.sps,
       fps: state.stats.fps
     }, now);

@@ -31,7 +31,7 @@
       dvRange: $('dvRange'), dvOut: $('dvOut'),
       brushSize: $('brushSize'), brushSizeOut: $('brushSizeOut'),
       brushMode: $('brushMode'),
-      statGen: $('statGen'), statDensity: $('statDensity'), statActivity: $('statActivity'), statSps: $('statSps'),
+      statGen: $('statGen'), statDensity: $('statDensity'), statActivity: $('statActivity'), statSps: $('statSps'), statClamps: $('statClamps'),
       chartWrap: $('chartWrap'), chartCv: $('chart'),
       btnRunSave: $('btnRunSave'), runsList: $('runsList'), runsEmpty: $('runsEmpty'),
       metricSel: $('metricSel'), btnCompare: $('btnCompare'),
@@ -188,6 +188,7 @@
         refs.statDensity.textContent = stats.density.toFixed(4);
         refs.statActivity.textContent = stats.activity.toFixed(4);
         refs.statSps.textContent = stats.sps;
+        refs.statClamps.textContent = Number.isFinite(stats.clamps) ? stats.clamps : '—';
         refs.statFps.textContent = stats.fps + ' FPS';
         if (state.running !== update._running) {
           update._running = state.running;

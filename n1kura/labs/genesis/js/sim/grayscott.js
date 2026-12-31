@@ -41,7 +41,8 @@
       this.u2 = new Float32Array(w * h);
       this.v2 = new Float32Array(w * h);
       this.steps = 0;
-      this.changed = 0; // доля клеток, изменившихся за последний шаг
+      this.changed = 0;   // доля клеток, изменившихся за последний шаг
+      this.clampHits = 0; // срабатывания предохранителя [0,1.5]: 0 = схема в области устойчивости
       this.p = { Du: 0.2097, Dv: 0.105, f: 0.0545, k: 0.062, dt: 1.0 };
       if (params) this.setParams(params);
     }
@@ -120,9 +121,12 @@
             + 0.05 * (v[ym + xm] + v[ym + xp] + v[yp + xm] + v[yp + xp]);
           let nu = uc + (Du * lu - uvv + f * (1 - uc)) * dt;
           let nv = vc + (Dv * lv + uvv - (f + k) * vc) * dt;
-          // численный предохранитель
-          if (nu < 0) nu = 0; else if (nu > 1.5) nu = 1.5;
-          if (nv < 0) nv = 0; else if (nv > 1.5) nv = 1.5;
+          // численный предохранитель: каждое срабатывание учитывается
+          // (0 = численная схема в области устойчивости, см. условие Гершгорина в «Модели»)
+          if (nu < 0) { nu = 0; this.clampHits++; }
+          else if (nu > 1.5) { nu = 1.5; this.clampHits++; }
+          if (nv < 0) { nv = 0; this.clampHits++; }
+          else if (nv > 1.5) { nv = 1.5; this.clampHits++; }
           u2[i] = nu;
           v2[i] = nv;
           if (nv - vc > 0.0005 || vc - nv > 0.0005) changed++;

@@ -195,6 +195,52 @@
         const ok = finite && s.population >= 0 && Number.isFinite(gs.activeFraction(0.3));
         return { pass: ok, detail: `жизнь 200 ген.: ${(t1 - t0).toFixed(0)} мс; GS 100 шагов: ${(t2 - t1).toFixed(0)} мс; GS конечен: ${finite}` };
       }
+    },
+    {
+      name: 'Gray-Scott: предохранитель не срабатывает на всех пресетах (1500 шагов)',
+      // ОЖИДАНИЕ (устойчивость явной схемы, Гершгорин): dt·D·λmax ≤ 1, λmax = 2
+      // (сумма |весов| лапласиана); при Du=0.2097, dt=1 запас ≈ 2.4× — предохранитель
+      // [0,1.5] не задействуется. ФАКТ проверяется счётчиком clampHits.
+      fn() {
+        const { GrayScottSim, core } = pack();
+        let totalClamps = 0, detailParts = [];
+        for (const [name, prm] of Object.entries(GrayScottSim.PRESETS)) {
+          const gs = new GrayScottSim(128, 128, prm);
+          gs.seedRandom(core.makeRng('stability::' + name), 6);
+          for (let k = 0; k < 1500; k++) gs.step();
+          totalClamps += gs.clampHits;
+          detailParts.push(`${name}:${gs.clampHits}`);
+        }
+        return { pass: totalClamps === 0, detail: `срабатываний предохранителя: ${detailParts.join(', ')} (суммарно ${totalClamps}, ожидается 0)` };
+      }
+    },
+    {
+      name: 'Gray-Scott: вне области устойчивости предохранитель срабатывает, поля конечны',
+      // НУ: Du=0.9, dt=1 → dt·D·λmax = 1.8 > 1 — явная схема НЕустойчива (Гершгорин).
+      // ОЖИДАНИЕ: clampHits > 0, NaN отсутствуют (предохранитель держит [0,1.5]).
+      fn() {
+        const { GrayScottSim, core } = pack();
+        const gs = new GrayScottSim(128, 128, { Du: 0.9, Dv: 0.105, f: 0.0545, k: 0.062, dt: 1 });
+        gs.seedRandom(core.makeRng('unstable'), 4);
+        for (let k = 0; k < 300; k++) gs.step();
+        let finite = true;
+        for (let i = 0; i < gs.v.length; i++) if (!Number.isFinite(gs.v[i])) { finite = false; break; }
+        const ok = gs.clampHits > 0 && finite;
+        return { pass: ok, detail: `clampHits=${gs.clampHits} за 300 шагов при dt·Du·λmax=1.8>1; NaN=${!finite}` };
+      }
+    },
+    {
+      name: 'Life: тор — глайдер без искажений огибает мир (полный цикл)',
+      // ОЖИДАНИЕ: глайдер (период 4, сдвиг (+1,+1)) за 128 поколений на 32²
+      // огибает тор по обеим осям и возвращается в исходное состояние (hash).
+      fn() {
+        const { LifeSim, patterns } = pack();
+        const s = new LifeSim(32, 32);
+        s.stamp(patterns.glider.cells, 10, 10);
+        const h0 = s.hash();
+        for (let k = 0; k < 128; k++) s.step();
+        return { pass: s.hash() === h0, detail: `hash после полного тор-цикла (128 ген) идентичен стартовому — границы не искажают динамику` };
+      }
     }
   ];
 
