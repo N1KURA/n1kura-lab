@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://n1kura.github.io/n1kura-lab/sitemap.xml
