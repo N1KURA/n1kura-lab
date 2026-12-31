@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>N1KURA LAB · EMERGENT MIND</title>
+<meta name="description" content="N1KURA LAB — модель возникновения коллективного интеллекта: агенты-ученики с Q-обучением, сигнальная сеть, абляционные эксперименты.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand">N1KURA&nbsp;<span>LAB</span><em>EMERGENT MIND · v1.0.0-mvp</em></div>
+  <div class="hstat"><span id="statRun">● РАБОТАЕТ</span><span id="statFps">— FPS</span></div>
+  <button id="panelToggle" class="icon-btn" aria-label="Панель параметров">☰</button>
+</header>
+
+<main id="stage">
+  <div id="canvasWrap"><canvas id="view" width="256" height="256"></canvas></div>
+  <div id="zoomBar">
+    <button id="zoomOutBtn" title="Уменьшить">−</button>
+    <input type="range" id="zoomRange" min="50" max="400" value="100" title="Масштаб мира">
+    <button id="zoomInBtn" title="Увеличить">+</button>
+    <span class="zlabel" id="zoomLabel">×1</span>
+    <button id="zoomFullBtn" title="Во весь экран">⛶</button>
+  </div>
+  <div id="hint">Циан — агенты, жёлтые с кольцом — сигналят (съели плод вспышки) · линии — сигнальная сеть · зелёные круги — патчи · Space — пауза · R — сброс</div>
+</main>
+
+<aside id="panel">
+  <section class="pgroup">
+    <h3>Эксперимент</h3>
+    <label class="seedrow">Seed <input id="seedInput" value="mind-001" spellcheck="false"><button id="seedApply">OK</button></label>
+    <div class="btnrow">
+      <button id="btnPause">⏸ Пауза</button>
+      <button id="btnStep">Шаг</button>
+      <button id="btnReset">Сброс</button>
+    </div>
+    <label>Шагов за кадр <input type="range" id="speedRange" min="1" max="8" value="2"><output id="speedOut">2</output></label>
+  </section>
+
+  <section class="pgroup">
+    <h3>Абляции (эксперименты)</h3>
+    <label class="switch"><input type="checkbox" id="cbSignals" checked><span>Сигналы (танец за вспышку)</span></label>
+    <label>Память beacon <input type="range" id="memRange" min="0" max="300" step="10" value="80"><output id="memOut">80</output></label>
+    <div class="btnrow">
+      <button id="btnLoss">Убрать 30% агентов</button>
+      <button id="btnResetQ">Сбросить знания</button>
+    </div>
+  </section>
+
+  <section class="pgroup">
+    <h3>Популяция и обучение</h3>
+    <label>Агентов <input type="range" id="agentsRange" min="10" max="300" step="10" value="200"><output id="agentsOut">200</output></label>
+    <label>Реактивность на сигнал <input type="range" id="reactivityRange" min="0" max="100" value="60"><output id="reactivityOut">0.60</output></label>
+    <label>α (скорость обучения) <input type="range" id="alphaRange" min="1" max="60" value="20"><output id="alphaOut">0.20</output></label>
+    <label>ε (исследование) <input type="range" id="epsRange" min="0" max="60" value="10"><output id="epsOut">0.10</output></label>
+    <label>γ (дальновидность) <input type="range" id="gammaRange" min="10" max="99" value="95"><output id="gammaOut">0.95</output></label>
+  </section>
+
+  <section class="pgroup">
+    <h3>Монитор</h3>
+    <div class="stat-grid">
+      <div><b id="statAgents">—</b><i>агентов</i></div>
+      <div><b id="statCollected">—</b><i>собрано всего</i></div>
+      <div><b id="statCollectRate">—</b><i>сбор/300 ш.</i></div>
+      <div><b id="statIndividual">—</b><i>индивид./300</i></div>
+      <div><b id="statConnectivity">—</b><i>связность сети</i></div>
+      <div><b id="statCoop">—</b><i>кооперация</i></div>
+      <div><b id="statDiversity">—</b><i>разнообразие политик</i></div>
+      <div><b id="statBloomFruit">—</b><i>плодов в мире</i></div>
+    </div>
+    <div id="chartWrap"><canvas id="chart" height="140"></canvas></div>
+  </section>
+
+  <section class="pgroup">
+    <h3>Прогоны · Observatory v0.2</h3>
+    <div class="btnrow"><button id="btnRunSave">Сохранить текущий прогон</button></div>
+    <p class="dim" id="runsEmpty">Сохраните прогоны «сигналы вкл» и «сигналы выкл» — сравнение кривых покажет ценность координации.</p>
+    <ul id="runsList" class="runslist"></ul>
+    <label>Метрика
+      <select id="metricSel">
+        <option value="collectRate">Сбор/300</option>
+        <option value="cooperation">Кооперация</option>
+      </select>
+    </label>
+    <div class="btnrow"><button id="btnCompare">Сравнить выбранные</button></div>
+    <div id="compareWrap" style="display:none">
+      <div id="compareChartWrap"><canvas id="compareChart"></canvas></div>
+      <p class="dim" id="compareNote"></p>
+      <table id="compareTable" class="cmptable"></table>
+      <p class="dim">*Среднее последних 10% выборок прогона. NaN-точки (кооперация без сигналов) пропускаются.</p>
+    </div>
+  </section>
+
+  <section class="pgroup">
+    <h3>Проверка и данные</h3>
+    <div class="btnrow"><button id="btnSelftest">Прогнать самотест</button></div>
+    <ul id="selftestOut" class="testlist"></ul>
+    <div class="btnrow">
+      <button id="btnSave">Сохранить состояние</button>
+      <button id="btnLoad">Восстановить</button>
+    </div>
+    <div class="btnrow">
+      <button id="btnJson">Экспорт JSON</button>
+      <button id="btnCsv">Экспорт CSV</button>
+    </div>
+  </section>
+
+  <section class="pgroup notes">
+    <h3>Модель</h3>
+    <p class="formula">Q(s,a) ← Q(s,a) + α·(r + γ·maxQ(s') − Q(s,a)); r = +10/18 − 0.02</p>
+    <p class="formula">Состояние: foodDir·4 + memDir (16 состояний × 4 действия)</p>
+    <p class="dim">Допущения и честность: базовый поиск — выученный (Q-learning, ε-greedy); реакция на сигналы — ВРОЖДЁННЫЙ рефлекс (как у пчёл на танец), протокол «съел плод вспышки → сигнал 40 шагов» задан; время обработки пищи 10 шагов; память — beacon места последнего приёма (слайдер отключает); дискретизация восприятия в 4 направления. Агенты — независимые ученики; возникающая координация меряется связностью сети, кооперацией и абляциями. Возникающее поведение НЕ описывается как сознание. Контрольная точка точна (позиции и Q).</p>
+  </section>
+</aside>
+
+<div id="toast"></div>
+
+<script src="../../core/rng.js"></script>
+<script src="../../core/metrics.js"></script>
+<script src="../../core/grid.js"></script>
+<script src="../../core/runstore.js"></script>
+<script src="../../core/spatial.js"></script>
+<script src="js/sim/world.js"></script>
+<script src="js/sim/agent.js"></script>
+<script src="js/sim/swarm.js"></script>
+<script src="js/sim/selftest.js"></script>
+<script src="js/render/renderer.js"></script>
+<script src="../../vendor/chart.umd.min.js"></script>
+<script src="js/ui/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
